@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alangudi Aachi Biriyani — Profit &amp; Loss Ledger</title>
+
+<!--
+  ============================================================================
+  HOW TO GO LIVE
+  ----------------------------------------------------------------------------
+  This file ships with real snapshot numbers pulled from your three sheets
+  (Sales DB, Expense Tracker, Other Incomes) baked in as SEED_DATA below, so
+  it works the moment you open it.
+
+  To make it auto-update from your live Google Sheets:
+   1. Deploy the companion Apps Script (AAB_PL_AppsScript.gs) as a Web App
+      ("Execute as: Me", "Who has access: Anyone with the link").
+   2. Copy the deployment URL (ends in /exec).
+   3. Paste it into CONFIG.dataUrl below, replacing the empty string.
+   4. Reload this file (or re-upload it wherever you host it) — it will now
+      fetch fresh numbers from your sheets every time it loads.
+  ============================================================================
+-->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:      #12181f;
+    --ink-2:    #1a222c;
+    --surface:  #1e2833;
+    --surface-2:#242f3b;
+    --rule:     #34404c;
+    --paper:    #f4ecd8;
+    --paper-2:  #ece1c6;
+    --text:     #e9e2d0;
+    --text-dim: #a9b1ba;
+    --gold:     #d9a441;
+    --gold-dim: #a9812f;
+    --copper:   #c05f45;
+    --copper-dim:#8e4633;
+    --sage:     #7ea083;
+    --sage-dim: #55705a;
+    --slate:    #6c8faa;
+    --mauve:    #97728f;
+    --radius:   10px;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--ink);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .figure, .mono{ font-family:'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+  h1,h2,h3{ font-family:'Fraunces', serif; margin:0; }
+
+  /* ---------- shell ---------- */
+  .wrap{ max-width:1180px; margin:0 auto; padding: 28px 24px 80px; }
+
+  header.top{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:20px;
+    padding-bottom:22px; margin-bottom:26px; border-bottom:2px solid var(--rule);
+    flex-wrap:wrap;
+  }
+  .brand-eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--gold); margin:0 0 6px;
+  }
+  header.top h1{ font-size: 32px; font-weight:600; color:var(--text); }
+  header.top .tagline{ color:var(--text-dim); font-size:13px; margin-top:6px; font-style:italic; }
+  .top-right{ text-align:right; }
+  .gen-time{ color:var(--text-dim); font-size:12px; margin-bottom:10px; }
+  .data-badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:11px; padding:4px 10px;
+    border-radius:99px; border:1px solid var(--rule); color:var(--text-dim); margin-bottom:10px;
+  }
+  .data-badge .dot{ width:7px; height:7px; border-radius:50%; background: var(--sage); }
+  .data-badge.demo .dot{ background: var(--gold); }
+
+  .controls{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+  .seg{ display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; }
+  .seg button{
+    background:var(--surface); color:var(--text-dim); border:none; padding:8px 14px; font-family:'Inter',sans-serif;
+    font-size:13px; font-weight:600; cursor:pointer; border-right:1px solid var(--rule);
+  }
+  .seg button:last-child{ border-right:none; }
+  .seg button.active{ background:var(--gold); color:#1a1206; }
+  .btn-print{
+    background:var(--surface); border:1px solid var(--rule); color:var(--text); border-radius:8px;
+    padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-print:hover{ border-color:var(--gold); color:var(--gold); }
+
+  /* ---------- KPI row ---------- */
+  .kpi-period-label{ color:var(--text-dim); font-size:13px; margin-bottom:12px; }
+  .kpi-period-label b{ color:var(--text); }
+  .kpi-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:30px; }
+  .kpi-card{
+    background:var(--surface); border:1px solid var(--rule); border-radius:var(--radius);
+    padding:18px 18px 16px; position:relative; overflow:hidden;
+  }
+  .kpi-card::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:4px;
+  }
+  .kpi-card.income::before{ background:var(--gold); }
+  .kpi-card.expense::before{ background:var(--copper); }
+  .kpi-card.profit::before{ background:var(--sage); }
+  .kpi-card.margin::before{ background:var(--slate); }
+  .kpi-label{ font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-dim); margin-bottom:8px; }
+  .kpi-value{ font-size:26px; font-weight:600; }
+  .kpi-delta{ font-size:12px; margin-top:8px; color:var(--text-dim); }
+  .kpi-delta.up{ color:var(--sage); }
+  .kpi-delta.down{ color:var(--copper); }
+
+  /* ---------- panels ---------- */
+  .panel{
+    background:var(--surface); border:1px solid var(--rule); border-radius:var(--radius);
+    padding:22px 22px 18px; margin-bottom:22px;
+  }
+  .panel h2{ font-size:17px; font-weight:600; margin-bottom:2px; }
+  .panel .sub{ font-size:12px; color:var(--text-dim); margin-bottom:16px; }
+  .chart-holder{ position:relative; height:300px; }
+
+  .two-col{ display:grid; grid-template-columns: 1.3fr 1fr; gap:22px; }
+
+  /* ---------- ratio cards ---------- */
+  .ratio-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .ratio-card{ border:1px solid var(--rule); border-radius:8px; padding:14px; background:var(--surface-2); }
+  .ratio-cat{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); margin-bottom:6px; display:flex; align-items:center; gap:6px;}
+  .ratio-cat .sw{ width:9px; height:9px; border-radius:2px; display:inline-block; }
+  .ratio-pct{ font-size:24px; font-weight:600; }
+  .ratio-amt{ font-size:11px; color:var(--text-dim); margin-top:2px; }
+  .ratio-trend{ font-size:11px; margin-top:6px; }
+
+  /* ---------- ledger table (signature element) ---------- */
+  .ledger{ width:100%; border-collapse:collapse; }
+  .ledger thead th{
+    text-align:right; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim);
+    padding:8px 10px; border-bottom:2px solid var(--rule); font-weight:600;
+  }
+  .ledger thead th:first-child{ text-align:left; }
+  .ledger tbody td{ padding:10px 10px; border-bottom:1px solid var(--rule); text-align:right; font-size:13.5px; }
+  .ledger tbody td:first-child{ text-align:left; font-family:'Fraunces',serif; font-weight:500; font-size:14px; }
+  .ledger tbody tr:nth-child(even){ background:rgba(217,164,65,0.04); }
+  .ledger tbody tr.closing td{ border-top:3px double var(--gold); border-bottom:none; font-weight:700; padding-top:13px; }
+  .pos{ color:var(--sage); } .neg{ color:var(--copper); }
+
+  /* ---------- category detail ---------- */
+  .cat-detail{ margin-top:6px; }
+  .cat-detail summary{
+    cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center;
+    padding:10px 4px; border-bottom:1px solid var(--rule); font-size:13.5px;
+  }
+  .cat-detail summary::-webkit-details-marker{ display:none; }
+  .cat-detail summary .name{ display:flex; align-items:center; gap:8px; font-weight:600; }
+  .cat-detail summary .sw{ width:10px; height:10px; border-radius:2px; }
+  .cat-detail summary .amt{ font-family:'IBM Plex Mono',monospace; }
+  .cat-detail[open] summary::after{ content:'−'; } .cat-detail summary::after{ content:'+'; margin-left:10px; color:var(--text-dim); }
+  .type-row{ display:flex; justify-content:space-between; padding:6px 4px 6px 30px; font-size:12.5px; color:var(--text-dim); }
+  .type-row .amt{ font-family:'IBM Plex Mono',monospace; }
+
+  footer.note{ color:var(--text-dim); font-size:11.5px; margin-top:20px; text-align:center; }
+
+  @media (max-width:820px){
+    .kpi-row{ grid-template-columns:repeat(2,1fr); }
+    .two-col{ grid-template-columns:1fr; }
+    header.top{ flex-direction:column; align-items:flex-start; }
+    .top-right{ text-align:left; width:100%; }
+    .controls{ justify-content:flex-start; }
+  }
+
+  /* ================= PRINT ================= */
+  @media print{
+    body{ background:var(--paper); color:#241b0e; }
+    .wrap{ max-width:100%; padding:0 6mm; }
+    .controls, .btn-print{ display:none !important; }
+    header.top{ border-bottom:2px solid #241b0e; }
+    .brand-eyebrow{ color:#8a5a1f; }
+    header.top h1{ color:#241b0e; }
+    .tagline, .gen-time, .kpi-period-label, .kpi-delta, .sub, .ratio-amt, .ratio-trend, .type-row{ color:#5a4d38 !important; }
+    .data-badge{ border-color:#c9b98d; color:#5a4d38; }
+    .panel, .kpi-card, .ratio-card{ background:#fbf6ea; border:1px solid #d8c79b; break-inside:avoid; }
+    .ledger tbody tr:nth-child(even){ background:#f1e6c8; }
+    .ledger thead th, .ledger tbody td{ border-color:#c9b98d; color:#241b0e; }
+    .ledger tbody tr.closing td{ border-top:3px double #8a5a1f; }
+    .cat-detail summary{ border-color:#d8c79b; color:#241b0e; }
+    .type-row{ color:#5a4d38; }
+    .panel{ page-break-inside:avoid; }
+    .chart-holder{ height:230px; }
+    footer.note{ color:#5a4d38; }
+    @page{ margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <p class="brand-eyebrow">Alangudi Aachi Biriyani</p>
+      <h1>Profit &amp; Loss Ledger</h1>
+      <p class="tagline">Native Flavours with Modern Excellence</p>
+    </div>
+    <div class="top-right">
+      <div id="dataBadge" class="data-badge demo"><span class="dot"></span><span id="dataBadgeText">Demo snapshot — connect your Apps Script feed for live data</span></div>
+      <div class="gen-time" id="genTime"></div>
+      <div class="controls">
+        <div class="seg" id="granSeg">
+          <button data-g="monthly" class="active">Monthly</button>
+          <button data-g="quarterly">Quarterly</button>
+          <button data-g="yearly">Yearly</button>
+        </div>
+        <button class="btn-print" id="printBtn">🖨 Print / Save as PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <p class="kpi-period-label">Latest period: <b id="latestPeriodLabel">—</b> &nbsp;·&nbsp; compared with previous period</p>
+
+  <div class="kpi-row">
+    <div class="kpi-card income">
+      <div class="kpi-label">Total Income</div>
+      <div class="kpi-value figure" id="kpiIncome">—</div>
+      <div class="kpi-delta" id="kpiIncomeDelta"></div>
+    </div>
+    <div class="kpi-card expense">
+      <div class="kpi-label">Total Expense</div>
+      <div class="kpi-value figure" id="kpiExpense">—</div>
+      <div class="kpi-delta" id="kpiExpenseDelta"></div>
+    </div>
+    <div class="kpi-card profit">
+      <div class="kpi-label">Net Profit</div>
+      <div class="kpi-value figure" id="kpiProfit">—</div>
+      <div class="kpi-delta" id="kpiProfitDelta"></div>
+    </div>
+    <div class="kpi-card margin">
+      <div class="kpi-label">Profit Margin</div>
+      <div class="kpi-value figure" id="kpiMargin">—</div>
+      <div class="kpi-delta" id="kpiMarginDelta"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Income vs Expense vs Profit</h2>
+    <p class="sub" id="trendSub">Across every period on record</p>
+    <div class="chart-holder"><canvas id="trendChart"></canvas></div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <h2>Expense by Category</h2>
+      <p class="sub">Stacked by main category, per period</p>
+      <div class="chart-holder"><canvas id="stackChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <h2>Cost as % of Income</h2>
+      <p class="sub" id="ratioSub">Latest period, vs previous</p>
+      <div class="ratio-grid" id="ratioGrid"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Ledger — Period-wise P&amp;L</h2>
+    <p class="sub">Latest period first</p>
+    <table class="ledger">
+      <thead>
+        <tr><th>Period</th><th>Income (₹)</th><th>Expense (₹)</th><th>Profit (₹)</th><th>Margin</th></tr>
+      </thead>
+      <tbody id="ledgerBody"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Expense Breakdown — <span id="catPeriodLabel"></span></h2>
+    <p class="sub">Category → expense type, tap to expand</p>
+    <div id="catDetailHolder"></div>
+  </div>
+
+  <footer class="note">Built for Alangudi Aachi Biriyani · Figures pulled from Daily Sales DB, Other Incomes DB &amp; Expense Tracker DB · Amounts in ₹ (Indian Rupees)</footer>
+</div>
+
+<script>
+/* ============================================================
+   SEED DATA — real snapshot computed from the 3 uploaded sheets.
+   Replace by setting CONFIG.dataUrl to your Apps Script Web App
+   URL; when set, this seed is only used as a fallback if the
+   fetch fails.
+   ============================================================ */
+const CONFIG = {
+  dataUrl: "https://script.google.com/macros/s/AKfycbyqfpYaPear8dSAijSjRDBa6cI_ccdY-DBmgzRT8g6kScC4S3V7kGJq6gHeVwN2eGSlLw/exec" // <- paste your Apps Script /exec URL here to go live
+};
+
+const SEED_DATA = {"months": {"2025-11": {"salesIncome": 0.0, "otherIncome": 0, "totalIncome": 0.0, "expense": 0, "profit": 0.0, "margin": 0, "expenseByCategory": {}, "incomeBySource": {"Cash": 0.0, "Online": 0.0, "Swiggy-Zomato": 0.0, "Company Account": 0.0}}, "2025-12": {"salesIncome": 0.0, "otherIncome": 0, "totalIncome": 0.0, "expense": 0, "profit": 0.0, "margin": 0, "expenseByCategory": {}, "incomeBySource": {"Cash": 0.0, "Online": 0.0, "Swiggy-Zomato": 0.0, "Company Account": 0.0}}, "2026-01": {"salesIncome": 0.0, "otherIncome": 0, "totalIncome": 0.0, "expense": 0, "profit": 0.0, "margin": 0, "expenseByCategory": {}, "incomeBySource": {"Cash": 0.0, "Online": 0.0, "Swiggy-Zomato": 0.0, "Company Account": 0.0}}, "2026-02": {"salesIncome": 0.0, "otherIncome": 0, "totalIncome": 0.0, "expense": 0, "profit": 0.0, "margin": 0, "expenseByCategory": {}, "incomeBySource": {"Cash": 0.0, "Online": 0.0, "Swiggy-Zomato": 0.0, "Company Account": 0.0}}, "2026-03": {"salesIncome": 0.0, "otherIncome": 0, "totalIncome": 0.0, "expense": 0, "profit": 0.0, "margin": 0, "expenseByCategory": {}, "incomeBySource": {"Cash": 0.0, "Online": 0.0, "Swiggy-Zomato": 0.0, "Company Account": 0.0}}, "2026-04": {"salesIncome": 0.0, "otherIncome": 0, "totalIncome": 0.0, "expense": 0, "profit": 0.0, "margin": 0, "expenseByCategory": {}, "incomeBySource": {"Cash": 0.0, "Online": 0.0, "Swiggy-Zomato": 0.0, "Company Account": 0.0}}, "2026-05": {"salesIncome": 285101.0, "otherIncome": 43315.0, "totalIncome": 328416.0, "expense": 0, "profit": 328416.0, "margin": 100.0, "expenseByCategory": {}, "incomeBySource": {"Cash": 52965.0, "Online": 188073.0, "Swiggy-Zomato": 34343.0, "Company Account": 9720.0}}, "2026-06": {"salesIncome": 783322.0, "otherIncome": 84033.99, "totalIncome": 867355.99, "expense": 604942.0, "profit": 262413.99, "margin": 30.25, "expenseByCategory": {"Food Cost": 415751.0, "Operation Cost": 122604.0, "Asset": 28017.0, "Labour Cost": 15075.0, "Marketing & Branding": 23495.0}, "incomeBySource": {"Cash": 132745.0, "Online": 519105.0, "Swiggy-Zomato": 107902.0, "Company Account": 23570.0}}, "2026-07": {"salesIncome": 29467.0, "otherIncome": 0, "totalIncome": 29467.0, "expense": 200.0, "profit": 29267.0, "margin": 99.32, "expenseByCategory": {"Labour Cost": 200.0}, "incomeBySource": {"Cash": 4374.0, "Online": 24414.0, "Swiggy-Zomato": 240.0, "Company Account": 439.0}}}, "expenseCatTypeBreakdown": {"Labour Cost": {"Employee Food Allowance": 2205.0, "Employee Petroal Allowance": 1200.0, "Employee Tea": 340.0, "Salary advance": 4000.0, "Employee Extra work Allowance": 300.0, "Employee Salary": 4000.0, "Extra Employee Salary": 2000.0, "Employee other Expence": 1230.0}, "Food Cost": {"Cool Drinks": 39782.0, "Groceries": 76736.0, "Masala": 17512.0, "Mutton Brain": 11240.0, "Vegetables": 35045.0, "Mutton Meat": 62865.0, "Mutton Koluppu": 2000.0, "Ghee - Grossary": 18854.0, "Grossary shop bill": 28402.0, "Chicken Meat": 114217.0, "Briyani Masala expence": 8798.0, "Other Expense": 300.0}, "Operation Cost": {"Parcel items": 42700.0, "Transport": 3591.0, "Salary": 200.0, "Hygiene": 5320.0, "Consumables": 3460.0, "Vazha ilai": 350.0, "Load XL Petrol": 2500.0, "Other Expense": 22551.0, "Aduppu Kari/Viragu": 5700.0, "Gas bill": 26350.0, "EB bill": 9882.0}, "Asset": {"Asset": 28017.0}, "Marketing & Branding": {"Insta video promotion": 21500.0, "Other Expence": 1995.0}}};
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+function formatINR(n){
+  n = Math.round(n||0);
+  const neg = n < 0; n = Math.abs(n);
+  let s = n.toString();
+  let last3 = s.slice(-3);
+  let rest = s.slice(0,-3);
+  if (rest !== '') last3 = ',' + last3;
+  rest = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+  return (neg?'-':'') + '₹' + rest + last3;
+}
+function formatPct(n){ return (Math.round((n||0)*10)/10).toFixed(1) + '%'; }
+
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function monthLabel(mk){
+  const [y,m] = mk.split('-').map(Number);
+  return MONTH_NAMES[m-1] + ' ' + y;
+}
+function quarterOf(m){ return Math.floor((m-1)/3)+1; }
+const QUARTER_RANGE = {1:'Jan–Mar',2:'Apr–Jun',3:'Jul–Sep',4:'Oct–Dec'};
+
+const CAT_COLORS = {
+  'Food Cost':'#c05f45',
+  'Operation Cost':'#d9a441',
+  'Labour Cost':'#7ea083',
+  'Marketing & Branding':'#6c8faa',
+  'Asset':'#97728f'
+};
+const FALLBACK_PALETTE = ['#c05f45','#d9a441','#7ea083','#6c8faa','#97728f','#b08968'];
+function colorForCat(cat, idx){
+  return CAT_COLORS[cat] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+}
+
+const EMPTY_MONTH = ()=>({salesIncome:0, otherIncome:0, totalIncome:0, expense:0, profit:0, margin:0, expenseByCategory:{}, incomeBySource:{}});
+
+/* ============================================================
+   Build periods (monthly / quarterly / yearly) from months object
+   ============================================================ */
+function buildPeriods(monthsObj, granularity){
+  const keys = Object.keys(monthsObj).sort();
+  const groups = {}; // groupKey -> accumulated
+  const order = [];
+
+  keys.forEach(mk=>{
+    const [y,m] = mk.split('-').map(Number);
+    let gKey, gLabel, gSort;
+    if (granularity === 'monthly'){
+      gKey = mk; gLabel = monthLabel(mk); gSort = mk;
+    } else if (granularity === 'quarterly'){
+      const q = quarterOf(m);
+      gKey = y + '-Q' + q;
+      gLabel = 'Q' + q + ' ' + y + ' (' + QUARTER_RANGE[q] + ')';
+      gSort = gKey;
+    } else {
+      gKey = String(y); gLabel = String(y); gSort = gKey;
+    }
+    if (!groups[gKey]){
+      groups[gKey] = { key:gKey, label:gLabel, sort:gSort, salesIncome:0, otherIncome:0, totalIncome:0, expense:0, profit:0, expenseByCategory:{}, incomeBySource:{} };
+      order.push(gKey);
+    }
+    const g = groups[gKey];
+    const src = monthsObj[mk];
+    g.salesIncome += src.salesIncome||0;
+    g.otherIncome += src.otherIncome||0;
+    g.totalIncome += src.totalIncome||0;
+    g.expense += src.expense||0;
+    g.profit += src.profit||0;
+    Object.entries(src.expenseByCategory||{}).forEach(([c,v])=>{ g.expenseByCategory[c] = (g.expenseByCategory[c]||0) + v; });
+    Object.entries(src.incomeBySource||{}).forEach(([s,v])=>{ g.incomeBySource[s] = (g.incomeBySource[s]||0) + v; });
+  });
+
+  const list = order.sort().map(k=>{
+    const g = groups[k];
+    g.margin = g.totalIncome ? (g.profit / g.totalIncome * 100) : 0;
+    return g;
+  });
+  return list; // ascending chronological
+}
+
+/* ============================================================
+   State + charts
+   ============================================================ */
+let currentGran = 'monthly';
+let trendChart, stackChart;
+
+function delta(cur, prev){
+  if (prev === 0 || prev === undefined || prev === null) return null;
+  return ((cur - prev) / Math.abs(prev)) * 100;
+}
+function deltaHtml(cur, prev, invert){
+  const d = delta(cur, prev);
+  if (d === null) return '<span class="kpi-delta">no prior period</span>';
+  const up = invert ? d < 0 : d > 0;
+  const cls = up ? 'up' : 'down';
+  const arrow = d >= 0 ? '▲' : '▼';
+  return '<span class="kpi-delta ' + cls + '">' + arrow + ' ' + Math.abs(d).toFixed(1) + '% vs previous period</span>';
+}
+
+function render(){
+  const monthsObj = window.__DATA__.months || {};
+  const periods = buildPeriods(monthsObj, currentGran); // ascending
+  if (periods.length === 0){
+    document.getElementById('latestPeriodLabel').textContent = 'No data yet';
+    return;
+  }
+  const latest = periods[periods.length-1];
+  const prev = periods.length > 1 ? periods[periods.length-2] : null;
+
+  document.getElementById('latestPeriodLabel').textContent = latest.label;
+
+  document.getElementById('kpiIncome').textContent = formatINR(latest.totalIncome);
+  document.getElementById('kpiExpense').textContent = formatINR(latest.expense);
+  document.getElementById('kpiProfit').textContent = formatINR(latest.profit);
+  document.getElementById('kpiMargin').textContent = formatPct(latest.margin);
+
+  document.getElementById('kpiIncomeDelta').innerHTML = prev ? deltaHtml(latest.totalIncome, prev.totalIncome, false) : '';
+  document.getElementById('kpiExpenseDelta').innerHTML = prev ? deltaHtml(latest.expense, prev.expense, true) : '';
+  document.getElementById('kpiProfitDelta').innerHTML = prev ? deltaHtml(latest.profit, prev.profit, false) : '';
+  document.getElementById('kpiMarginDelta').innerHTML = prev ? deltaHtml(latest.margin, prev.margin, false) : '';
+
+  document.getElementById('trendSub').textContent = periods.length + ' period' + (periods.length>1?'s':'') + ' on record (' + currentGran + ')';
+
+  // ---- trend chart ----
+  const labels = periods.map(p=>p.label);
+  const incomeData = periods.map(p=>Math.round(p.totalIncome));
+  const expenseData = periods.map(p=>Math.round(p.expense));
+  const profitData = periods.map(p=>Math.round(p.profit));
+
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(document.getElementById('trendChart'), {
+    data: {
+      labels: labels,
+      datasets: [
+        { type:'bar', label:'Income', data:incomeData, backgroundColor:'#d9a441', borderRadius:4, order:2 },
+        { type:'bar', label:'Expense', data:expenseData, backgroundColor:'#c05f45', borderRadius:4, order:2 },
+        { type:'line', label:'Profit', data:profitData, borderColor:'#7ea083', backgroundColor:'#7ea083', tension:.3, pointRadius:4, borderWidth:2, order:1 }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:'#e9e2d0', font:{family:'Inter'} } },
+        tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + formatINR(c.raw) } } },
+      scales:{
+        x:{ ticks:{ color:'#a9b1ba' }, grid:{ color:'#2a3540' } },
+        y:{ ticks:{ color:'#a9b1ba', callback:v=>formatINR(v) }, grid:{ color:'#2a3540' } }
+      }
+    }
+  });
+
+  // ---- stacked category chart ----
+  const allCats = new Set();
+  periods.forEach(p=> Object.keys(p.expenseByCategory).forEach(c=>allCats.add(c)));
+  const catList = Array.from(allCats);
+  const stackDatasets = catList.map((cat,i)=>({
+    label: cat,
+    data: periods.map(p=> Math.round(p.expenseByCategory[cat]||0)),
+    backgroundColor: colorForCat(cat,i),
+    borderRadius:3
+  }));
+
+  if (stackChart) stackChart.destroy();
+  stackChart = new Chart(document.getElementById('stackChart'), {
+    type:'bar',
+    data:{ labels: labels, datasets: stackDatasets },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ color:'#e9e2d0', boxWidth:10, font:{size:11} } },
+        tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + formatINR(c.raw) } } },
+      scales:{
+        x:{ stacked:true, ticks:{ color:'#a9b1ba' }, grid:{ display:false } },
+        y:{ stacked:true, ticks:{ color:'#a9b1ba', callback:v=>formatINR(v) }, grid:{ color:'#2a3540' } }
+      }
+    }
+  });
+
+  // ---- cost ratio cards ----
+  document.getElementById('ratioSub').textContent = latest.label + ', vs ' + (prev ? prev.label : 'no prior period');
+  const ratioGrid = document.getElementById('ratioGrid');
+  ratioGrid.innerHTML = '';
+  const sortedCats = Object.entries(latest.expenseByCategory).sort((a,b)=>b[1]-a[1]);
+  sortedCats.forEach(([cat, amt], i)=>{
+    const pct = latest.totalIncome ? (amt/latest.totalIncome*100) : 0;
+    let trendHtml = '<span style="color:var(--text-dim)">no prior period</span>';
+    if (prev){
+      const prevAmt = prev.expenseByCategory[cat] || 0;
+      const prevPct = prev.totalIncome ? (prevAmt/prev.totalIncome*100) : 0;
+      const d = pct - prevPct;
+      const cls = d <= 0 ? 'pos' : 'neg';
+      const arrow = d <= 0 ? '▼' : '▲';
+      trendHtml = '<span class="' + cls + '">' + arrow + ' ' + Math.abs(d).toFixed(1) + ' pts</span> vs prior';
+    }
+    const div = document.createElement('div');
+    div.className = 'ratio-card';
+    div.innerHTML = '<div class="ratio-cat"><span class="sw" style="background:' + colorForCat(cat,i) + '"></span>' + cat + '</div>' +
+      '<div class="ratio-pct figure">' + formatPct(pct) + '</div>' +
+      '<div class="ratio-amt figure">' + formatINR(amt) + ' of income</div>' +
+      '<div class="ratio-trend">' + trendHtml + '</div>';
+    ratioGrid.appendChild(div);
+  });
+  // overall margin card
+  const marginDiv = document.createElement('div');
+  marginDiv.className = 'ratio-card';
+  marginDiv.innerHTML = '<div class="ratio-cat"><span class="sw" style="background:#7ea083"></span>Net Profit Margin</div>' +
+    '<div class="ratio-pct figure">' + formatPct(latest.margin) + '</div>' +
+    '<div class="ratio-amt figure">' + formatINR(latest.profit) + ' profit</div>' +
+    '<div class="ratio-trend">' + (prev ? deltaHtml(latest.margin, prev.margin, false).replace('kpi-delta','ratio-trend-inline') : '') + '</div>';
+  ratioGrid.appendChild(marginDiv);
+
+  // ---- ledger table ----
+  const tbody = document.getElementById('ledgerBody');
+  tbody.innerHTML = '';
+  const rev = [...periods].reverse();
+  rev.forEach((p, idx)=>{
+    const tr = document.createElement('tr');
+    if (idx === 0) tr.className = 'closing';
+    tr.innerHTML = '<td>' + p.label + '</td>' +
+      '<td class="figure">' + formatINR(p.totalIncome) + '</td>' +
+      '<td class="figure">' + formatINR(p.expense) + '</td>' +
+      '<td class="figure ' + (p.profit>=0?'pos':'neg') + '">' + formatINR(p.profit) + '</td>' +
+      '<td class="figure">' + formatPct(p.margin) + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  // ---- category → type detail for latest period ----
+  document.getElementById('catPeriodLabel').textContent = latest.label;
+  const holder = document.getElementById('catDetailHolder');
+  holder.innerHTML = '';
+  const catType = window.__DATA__.expenseCatTypeBreakdown || {};
+  if (sortedCats.length === 0){
+    holder.innerHTML = '<p class="sub">No expenses recorded for this period.</p>';
+  }
+  sortedCats.forEach(([cat, amt], i)=>{
+    const det = document.createElement('details');
+    det.className = 'cat-detail';
+    const types = catType[cat] || {};
+    const typeEntries = Object.entries(types).sort((a,b)=>b[1]-a[1]);
+    const typesHtml = typeEntries.map(([t,v])=>
+      '<div class="type-row"><span>' + t + '</span><span class="amt">' + formatINR(v) + '</span></div>'
+    ).join('');
+    det.innerHTML = '<summary><span class="name"><span class="sw" style="background:' + colorForCat(cat,i) + '"></span>' + cat + '</span><span class="amt">' + formatINR(amt) + '</span></summary>' + typesHtml;
+    holder.appendChild(det);
+  });
+}
+
+/* ============================================================
+   Wire up controls
+   ============================================================ */
+document.getElementById('granSeg').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  document.querySelectorAll('#granSeg button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentGran = btn.dataset.g;
+  render();
+});
+
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+
+window.addEventListener('beforeprint', ()=>{
+  document.querySelectorAll('.cat-detail').forEach(d=> d.setAttribute('open',''));
+});
+
+document.getElementById('genTime').textContent = 'Generated ' + new Date().toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' });
+
+/* ============================================================
+   Load data: try live Apps Script feed, fall back to seed
+   ============================================================ */
+window.__DATA__ = SEED_DATA;
+
+function boot(){
+  render();
+}
+
+if (CONFIG.dataUrl){
+  fetch(CONFIG.dataUrl)
+    .then(r=>r.json())
+    .then(json=>{
+      window.__DATA__ = json;
+      document.getElementById('dataBadge').classList.remove('demo');
+      document.getElementById('dataBadgeText').textContent = 'Live data from your Google Sheets';
+      boot();
+    })
+    .catch(err=>{
+      console.error('Live data fetch failed, using seed snapshot.', err);
+      boot();
+    });
+} else {
+  boot();
+}
+</script>
+</body>
+</html>
