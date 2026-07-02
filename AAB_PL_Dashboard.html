@@ -123,11 +123,12 @@
 
   /* ---------- warning banner ---------- */
   .warn-banner{
-    display:none; background: rgba(224,176,62,0.1); border:1px solid var(--amber-warn); border-radius:8px;
-    padding:12px 16px; margin-bottom:20px; font-size:12.5px; color:#f2d98a;
+    display:none; background: rgba(224,176,62,0.14); border:2px solid var(--amber-warn); border-radius:8px;
+    padding:14px 18px; margin-bottom:20px; font-size:13px; color:#f2d98a;
   }
   .warn-banner.show{ display:block; }
-  .warn-banner ul{ margin:6px 0 0; padding-left:18px; }
+  .warn-banner strong{ font-size:14px; }
+  .warn-banner ul{ margin:8px 0 0; padding-left:18px; line-height:1.7; }
 
   /* ---------- period bar (signature control strip) ---------- */
   .period-bar{
@@ -735,10 +736,17 @@ function showWarnings(){
   const monthsObj = window.__DATA__.months || {};
   const totals = Object.values(monthsObj).reduce((a,m)=>({inc:a.inc+(m.totalIncome||0), exp:a.exp+(m.expense||0)}), {inc:0,exp:0});
   if (totals.inc === 0 && totals.exp > 0){
-    warnings.push("Income totals are \u20b90 across every period while expenses are not — the Sales / Other Income sheet columns likely aren't matching. Open your Apps Script URL with ?debug=1 to see the exact headers it found.");
+    warnings.push("Income totals are \u20b90 across every period while expenses are not — the Sales / Other Income sheet columns likely aren't matching.");
   }
   if (totals.exp === 0 && totals.inc > 0){
-    warnings.push("Expense totals are \u20b90 across every period — check the Expense sheet's Amount / Expence Month columns via ?debug=1.");
+    warnings.push("Expense totals are \u20b90 across every period — the Expense sheet isn't matching. Common causes: the EXPENSE_SHEET_ID in the Apps Script points to the wrong file, the tab isn't named exactly \"Expense_Tracker_Sheet\", or the header row isn't row 1 (e.g. a title banner above it).");
+  }
+
+  if (warnings.length && CONFIG.dataUrl){
+    const debugUrl = CONFIG.dataUrl + (CONFIG.dataUrl.includes('?') ? '&' : '?') + 'debug=1';
+    warnings.push('<a href="' + debugUrl + '" target="_blank" rel="noopener" style="color:#f2d98a; text-decoration:underline; font-weight:700;">Open the debug view →</a> it shows the exact header row and a sample data row Apps Script is reading from each sheet, so you can see precisely what doesn\'t match.');
+  } else if (warnings.length && !CONFIG.dataUrl){
+    warnings.push("You're viewing the demo snapshot (CONFIG.dataUrl is empty) — this warning is about the seed data, not your live sheets.");
   }
 
   if (warnings.length){
