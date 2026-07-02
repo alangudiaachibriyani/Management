@@ -7,19 +7,28 @@
 
 <!--
   ============================================================================
-  HOW TO GO LIVE
+  HOW TO GO LIVE / FIX DATA ISSUES
   ----------------------------------------------------------------------------
   This file ships with real snapshot numbers pulled from your three sheets
-  (Sales DB, Expense Tracker, Other Incomes) baked in as SEED_DATA below, so
-  it works the moment you open it.
+  baked in as SEED_DATA below, so it works the moment you open it.
 
-  To make it auto-update from your live Google Sheets:
+  To connect it to your live Google Sheets:
    1. Deploy the companion Apps Script (AAB_PL_AppsScript.gs) as a Web App
       ("Execute as: Me", "Who has access: Anyone with the link").
    2. Copy the deployment URL (ends in /exec).
-   3. Paste it into CONFIG.dataUrl below, replacing the empty string.
-   4. Reload this file (or re-upload it wherever you host it) — it will now
-      fetch fresh numbers from your sheets every time it loads.
+   3. Paste it into CONFIG.dataUrl below.
+   4. Reload this file — it fetches fresh numbers from your sheets.
+
+  If a number looks wrong (e.g. income shows ₹0), open:
+      <your deployment URL>?debug=1
+  in a browser first — it shows exactly which header names Apps Script
+  found in each sheet, which is almost always the cause.
+
+  LOGO
+  ----
+  Save your logo file as "logo.png" in the same folder as this HTML file
+  (e.g. next to it on GitHub Pages) and it will appear automatically next
+  to the title. Until then, a text monogram is shown instead.
   ============================================================================
 -->
 
@@ -46,6 +55,7 @@
     --sage-dim: #55705a;
     --slate:    #6c8faa;
     --mauve:    #97728f;
+    --amber-warn:#e0b03e;
     --radius:   10px;
   }
 
@@ -60,14 +70,22 @@
   }
   .figure, .mono{ font-family:'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
   h1,h2,h3{ font-family:'Fraunces', serif; margin:0; }
+  select{ font-family:'Inter',sans-serif; }
 
   /* ---------- shell ---------- */
   .wrap{ max-width:1180px; margin:0 auto; padding: 28px 24px 80px; }
 
   header.top{
     display:flex; justify-content:space-between; align-items:flex-end; gap:20px;
-    padding-bottom:22px; margin-bottom:26px; border-bottom:2px solid var(--rule);
+    padding-bottom:22px; margin-bottom:18px; border-bottom:2px solid var(--rule);
     flex-wrap:wrap;
+  }
+  .brand-block{ display:flex; align-items:center; gap:16px; }
+  #logoImg{ width:56px; height:56px; object-fit:contain; border-radius:8px; }
+  .logo-fallback{
+    display:none; width:56px; height:56px; border-radius:50%; border:2px solid var(--gold);
+    align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:22px;
+    font-weight:700; color:var(--gold); flex-shrink:0;
   }
   .brand-eyebrow{
     font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
@@ -84,16 +102,36 @@
   .data-badge .dot{ width:7px; height:7px; border-radius:50%; background: var(--sage); }
   .data-badge.demo .dot{ background: var(--gold); }
 
-  .controls{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+  /* ---------- warning banner ---------- */
+  .warn-banner{
+    display:none; background: rgba(224,176,62,0.1); border:1px solid var(--amber-warn); border-radius:8px;
+    padding:12px 16px; margin-bottom:20px; font-size:12.5px; color:#f2d98a;
+  }
+  .warn-banner.show{ display:block; }
+  .warn-banner ul{ margin:6px 0 0; padding-left:18px; }
+
+  /* ---------- period bar (signature control strip) ---------- */
+  .period-bar{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    background:var(--surface); border:1px solid var(--rule); border-radius:var(--radius);
+    padding:14px 18px; margin-bottom:24px;
+  }
+  .period-bar .pb-label{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); margin-right:2px; }
+  .pb-select{
+    background:var(--ink-2); color:var(--text); border:1px solid var(--rule); border-radius:8px;
+    padding:8px 12px; font-size:13.5px; font-weight:600; cursor:pointer;
+  }
+  .pb-select.year-select{ border-color:var(--gold); color:var(--gold); font-family:'Fraunces',serif; font-size:15px; }
   .seg{ display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; }
   .seg button{
-    background:var(--surface); color:var(--text-dim); border:none; padding:8px 14px; font-family:'Inter',sans-serif;
+    background:var(--ink-2); color:var(--text-dim); border:none; padding:8px 14px; font-family:'Inter',sans-serif;
     font-size:13px; font-weight:600; cursor:pointer; border-right:1px solid var(--rule);
   }
   .seg button:last-child{ border-right:none; }
   .seg button.active{ background:var(--gold); color:#1a1206; }
+  .pb-spacer{ flex:1; }
   .btn-print{
-    background:var(--surface); border:1px solid var(--rule); color:var(--text); border-radius:8px;
+    background:var(--ink-2); border:1px solid var(--rule); color:var(--text); border-radius:8px;
     padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif;
     display:inline-flex; align-items:center; gap:8px;
   }
@@ -150,7 +188,7 @@
   .ledger tbody td{ padding:10px 10px; border-bottom:1px solid var(--rule); text-align:right; font-size:13.5px; }
   .ledger tbody td:first-child{ text-align:left; font-family:'Fraunces',serif; font-weight:500; font-size:14px; }
   .ledger tbody tr:nth-child(even){ background:rgba(217,164,65,0.04); }
-  .ledger tbody tr.closing td{ border-top:3px double var(--gold); border-bottom:none; font-weight:700; padding-top:13px; }
+  .ledger tbody tr.selected td{ background:rgba(217,164,65,0.14); border-top:2px solid var(--gold); border-bottom:2px solid var(--gold); font-weight:700; }
   .pos{ color:var(--sage); } .neg{ color:var(--copper); }
 
   /* ---------- category detail ---------- */
@@ -174,28 +212,32 @@
     .two-col{ grid-template-columns:1fr; }
     header.top{ flex-direction:column; align-items:flex-start; }
     .top-right{ text-align:left; width:100%; }
-    .controls{ justify-content:flex-start; }
+    .period-bar{ justify-content:flex-start; }
   }
 
   /* ================= PRINT ================= */
   @media print{
     body{ background:var(--paper); color:#241b0e; }
     .wrap{ max-width:100%; padding:0 6mm; }
-    .controls, .btn-print{ display:none !important; }
+    .btn-print{ display:none !important; }
     header.top{ border-bottom:2px solid #241b0e; }
     .brand-eyebrow{ color:#8a5a1f; }
     header.top h1{ color:#241b0e; }
     .tagline, .gen-time, .kpi-period-label, .kpi-delta, .sub, .ratio-amt, .ratio-trend, .type-row{ color:#5a4d38 !important; }
     .data-badge{ border-color:#c9b98d; color:#5a4d38; }
+    .period-bar{ background:#fbf6ea; border:1px solid #d8c79b; }
+    .pb-select, .seg button{ background:#fff; color:#241b0e; border-color:#d8c79b; }
+    .seg button.active{ background:var(--gold); color:#1a1206; }
     .panel, .kpi-card, .ratio-card{ background:#fbf6ea; border:1px solid #d8c79b; break-inside:avoid; }
     .ledger tbody tr:nth-child(even){ background:#f1e6c8; }
     .ledger thead th, .ledger tbody td{ border-color:#c9b98d; color:#241b0e; }
-    .ledger tbody tr.closing td{ border-top:3px double #8a5a1f; }
+    .ledger tbody tr.selected td{ background:#f1dfa8; border-color:#8a5a1f; }
     .cat-detail summary{ border-color:#d8c79b; color:#241b0e; }
     .type-row{ color:#5a4d38; }
     .panel{ page-break-inside:avoid; }
     .chart-holder{ height:230px; }
     footer.note{ color:#5a4d38; }
+    .warn-banner{ display:none !important; }
     @page{ margin: 12mm; }
   }
 </style>
@@ -204,26 +246,45 @@
 <div class="wrap">
 
   <header class="top">
-    <div>
-      <p class="brand-eyebrow">Alangudi Aachi Biriyani</p>
-      <h1>Profit &amp; Loss Ledger</h1>
-      <p class="tagline">Native Flavours with Modern Excellence</p>
+    <div class="brand-block">
+      <img id="logoImg" src="logo.png" alt="Alangudi Aachi Biriyani logo" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+      <div id="logoFallback" class="logo-fallback">AAB</div>
+      <div>
+        <p class="brand-eyebrow">Alangudi Aachi Biriyani</p>
+        <h1>Profit &amp; Loss Ledger</h1>
+        <p class="tagline">Native Flavours with Modern Excellence</p>
+      </div>
     </div>
     <div class="top-right">
       <div id="dataBadge" class="data-badge demo"><span class="dot"></span><span id="dataBadgeText">Demo snapshot — connect your Apps Script feed for live data</span></div>
       <div class="gen-time" id="genTime"></div>
-      <div class="controls">
-        <div class="seg" id="granSeg">
-          <button data-g="monthly" class="active">Monthly</button>
-          <button data-g="quarterly">Quarterly</button>
-          <button data-g="yearly">Yearly</button>
-        </div>
-        <button class="btn-print" id="printBtn">🖨 Print / Save as PDF</button>
-      </div>
     </div>
   </header>
 
-  <p class="kpi-period-label">Latest period: <b id="latestPeriodLabel">—</b> &nbsp;·&nbsp; compared with previous period</p>
+  <div class="warn-banner" id="warnBanner">
+    <strong>⚠ Some figures may be incomplete.</strong>
+    <ul id="warnList"></ul>
+  </div>
+
+  <div class="period-bar">
+    <span class="pb-label">Year</span>
+    <select class="pb-select year-select" id="yearSelect"></select>
+
+    <span class="pb-label" style="margin-left:8px;">View</span>
+    <div class="seg" id="granSeg">
+      <button data-g="monthly" class="active">Monthly</button>
+      <button data-g="quarterly">Quarterly</button>
+      <button data-g="yearly">Yearly</button>
+    </div>
+
+    <select class="pb-select" id="monthSelect"></select>
+    <select class="pb-select" id="quarterSelect" style="display:none;"></select>
+
+    <div class="pb-spacer"></div>
+    <button class="btn-print" id="printBtn">🖨 Print / Save as PDF</button>
+  </div>
+
+  <p class="kpi-period-label">Showing: <b id="latestPeriodLabel">—</b> &nbsp;·&nbsp; compared with previous period</p>
 
   <div class="kpi-row">
     <div class="kpi-card income">
@@ -250,26 +311,26 @@
 
   <div class="panel">
     <h2>Income vs Expense vs Profit</h2>
-    <p class="sub" id="trendSub">Across every period on record</p>
+    <p class="sub" id="trendSub">—</p>
     <div class="chart-holder"><canvas id="trendChart"></canvas></div>
   </div>
 
   <div class="two-col">
     <div class="panel">
       <h2>Expense by Category</h2>
-      <p class="sub">Stacked by main category, per period</p>
+      <p class="sub" id="stackSub">Stacked by main category</p>
       <div class="chart-holder"><canvas id="stackChart"></canvas></div>
     </div>
     <div class="panel">
       <h2>Cost as % of Income</h2>
-      <p class="sub" id="ratioSub">Latest period, vs previous</p>
+      <p class="sub" id="ratioSub">—</p>
       <div class="ratio-grid" id="ratioGrid"></div>
     </div>
   </div>
 
   <div class="panel">
     <h2>Ledger — Period-wise P&amp;L</h2>
-    <p class="sub">Latest period first</p>
+    <p class="sub" id="ledgerSub">Latest period first · highlighted row is the period selected above</p>
     <table class="ledger">
       <thead>
         <tr><th>Period</th><th>Income (₹)</th><th>Expense (₹)</th><th>Profit (₹)</th><th>Margin</th></tr>
@@ -314,14 +375,11 @@ function formatINR(n){
   return (neg?'-':'') + '₹' + rest + last3;
 }
 function formatPct(n){ return (Math.round((n||0)*10)/10).toFixed(1) + '%'; }
+function pad2(n){ return ('0'+n).slice(-2); }
 
 const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function monthLabel(mk){
-  const [y,m] = mk.split('-').map(Number);
-  return MONTH_NAMES[m-1] + ' ' + y;
-}
-function quarterOf(m){ return Math.floor((m-1)/3)+1; }
 const QUARTER_RANGE = {1:'Jan–Mar',2:'Apr–Jun',3:'Jul–Sep',4:'Oct–Dec'};
+const EMPTY_MONTH = {salesIncome:0, otherIncome:0, totalIncome:0, expense:0, profit:0, margin:0, expenseByCategory:{}, incomeBySource:{}};
 
 const CAT_COLORS = {
   'Food Cost':'#c05f45',
@@ -331,64 +389,128 @@ const CAT_COLORS = {
   'Asset':'#97728f'
 };
 const FALLBACK_PALETTE = ['#c05f45','#d9a441','#7ea083','#6c8faa','#97728f','#b08968'];
-function colorForCat(cat, idx){
-  return CAT_COLORS[cat] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
-}
+function colorForCat(cat, idx){ return CAT_COLORS[cat] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length]; }
 
-const EMPTY_MONTH = ()=>({salesIncome:0, otherIncome:0, totalIncome:0, expense:0, profit:0, margin:0, expenseByCategory:{}, incomeBySource:{}});
+function emptyPeriod(){
+  return { salesIncome:0, otherIncome:0, totalIncome:0, expense:0, profit:0, margin:0, expenseByCategory:{}, incomeBySource:{} };
+}
+function addInto(target, src){
+  target.salesIncome += src.salesIncome||0;
+  target.otherIncome += src.otherIncome||0;
+  target.totalIncome += src.totalIncome||0;
+  target.expense += src.expense||0;
+  target.profit += src.profit||0;
+  Object.entries(src.expenseByCategory||{}).forEach(([c,v])=>{ target.expenseByCategory[c]=(target.expenseByCategory[c]||0)+v; });
+  Object.entries(src.incomeBySource||{}).forEach(([s,v])=>{ target.incomeBySource[s]=(target.incomeBySource[s]||0)+v; });
+  return target;
+}
+function finalize(p){ p.margin = p.totalIncome ? (p.profit/p.totalIncome*100) : 0; return p; }
 
 /* ============================================================
-   Build periods (monthly / quarterly / yearly) from months object
+   Data-shape helpers keyed off the raw months object
    ============================================================ */
-function buildPeriods(monthsObj, granularity){
-  const keys = Object.keys(monthsObj).sort();
-  const groups = {}; // groupKey -> accumulated
-  const order = [];
+function getMonth(monthsObj, mk){ return monthsObj[mk] ? Object.assign(emptyPeriod(), monthsObj[mk]) : emptyPeriod(); }
 
-  keys.forEach(mk=>{
-    const [y,m] = mk.split('-').map(Number);
-    let gKey, gLabel, gSort;
-    if (granularity === 'monthly'){
-      gKey = mk; gLabel = monthLabel(mk); gSort = mk;
-    } else if (granularity === 'quarterly'){
-      const q = quarterOf(m);
-      gKey = y + '-Q' + q;
-      gLabel = 'Q' + q + ' ' + y + ' (' + QUARTER_RANGE[q] + ')';
-      gSort = gKey;
-    } else {
-      gKey = String(y); gLabel = String(y); gSort = gKey;
-    }
-    if (!groups[gKey]){
-      groups[gKey] = { key:gKey, label:gLabel, sort:gSort, salesIncome:0, otherIncome:0, totalIncome:0, expense:0, profit:0, expenseByCategory:{}, incomeBySource:{} };
-      order.push(gKey);
-    }
-    const g = groups[gKey];
-    const src = monthsObj[mk];
-    g.salesIncome += src.salesIncome||0;
-    g.otherIncome += src.otherIncome||0;
-    g.totalIncome += src.totalIncome||0;
-    g.expense += src.expense||0;
-    g.profit += src.profit||0;
-    Object.entries(src.expenseByCategory||{}).forEach(([c,v])=>{ g.expenseByCategory[c] = (g.expenseByCategory[c]||0) + v; });
-    Object.entries(src.incomeBySource||{}).forEach(([s,v])=>{ g.incomeBySource[s] = (g.incomeBySource[s]||0) + v; });
-  });
+function getYears(monthsObj){
+  const ys = new Set(Object.keys(monthsObj).map(mk=>mk.split('-')[0]));
+  return Array.from(ys).sort();
+}
 
-  const list = order.sort().map(k=>{
-    const g = groups[k];
-    g.margin = g.totalIncome ? (g.profit / g.totalIncome * 100) : 0;
-    return g;
-  });
-  return list; // ascending chronological
+function monthsForYear(monthsObj, year){
+  const out = [];
+  for (let m=1; m<=12; m++){
+    const mk = year + '-' + pad2(m);
+    out.push({ key:mk, num:m, label: MONTH_NAMES[m-1], fullLabel: MONTH_NAMES[m-1]+' '+year, data: getMonth(monthsObj, mk) });
+  }
+  return out;
+}
+
+function quartersForYear(monthsObj, year){
+  const months = monthsForYear(monthsObj, year);
+  const out = [];
+  for (let q=1; q<=4; q++){
+    const qMonths = months.slice((q-1)*3, q*3);
+    const agg = qMonths.reduce((acc,m)=>addInto(acc,m.data), emptyPeriod());
+    finalize(agg);
+    out.push({ key:year+'-Q'+q, num:q, label:'Q'+q, fullLabel:'Q'+q+' '+year+' ('+QUARTER_RANGE[q]+')', data: agg });
+  }
+  return out;
+}
+
+function yearTotal(monthsObj, year){
+  const months = monthsForYear(monthsObj, year);
+  const agg = months.reduce((acc,m)=>addInto(acc,m.data), emptyPeriod());
+  finalize(agg);
+  return agg;
+}
+
+function allYearsData(monthsObj){
+  return getYears(monthsObj).map(y=>({ key:y, label:y, fullLabel:y, data: yearTotal(monthsObj,y) }));
 }
 
 /* ============================================================
-   State + charts
+   State
    ============================================================ */
-let currentGran = 'monthly';
+let state = { year:null, gran:'monthly', month:null, quarter:null };
 let trendChart, stackChart;
 
+function pickDefaultState(monthsObj){
+  const keys = Object.keys(monthsObj).filter(mk=>{
+    const d = monthsObj[mk];
+    return (d.totalIncome||0) > 0 || (d.expense||0) > 0;
+  }).sort();
+  let latest = keys.length ? keys[keys.length-1] : null;
+  if (!latest){
+    const allKeys = Object.keys(monthsObj).sort();
+    latest = allKeys.length ? allKeys[allKeys.length-1] : (new Date().getFullYear()+'-'+pad2(new Date().getMonth()+1));
+  }
+  const [y,m] = latest.split('-').map(Number);
+  state.year = String(y);
+  state.month = m;
+  state.quarter = Math.floor((m-1)/3)+1;
+}
+
+/* ============================================================
+   Selected + previous period resolution
+   ============================================================ */
+function resolveSelected(monthsObj){
+  if (state.gran === 'monthly'){
+    const mk = state.year + '-' + pad2(state.month);
+    return { data: getMonth(monthsObj, mk), label: MONTH_NAMES[state.month-1] + ' ' + state.year, key: mk };
+  }
+  if (state.gran === 'quarterly'){
+    const q = quartersForYear(monthsObj, state.year)[state.quarter-1];
+    return { data: q.data, label: q.fullLabel, key: q.key };
+  }
+  const data = yearTotal(monthsObj, state.year);
+  return { data: data, label: state.year, key: state.year };
+}
+
+function resolvePrevious(monthsObj){
+  if (state.gran === 'monthly'){
+    let y = Number(state.year), m = state.month - 1;
+    if (m < 1){ m = 12; y -= 1; }
+    return getMonth(monthsObj, y + '-' + pad2(m));
+  }
+  if (state.gran === 'quarterly'){
+    let y = Number(state.year), q = state.quarter - 1;
+    if (q < 1){ q = 4; y -= 1; }
+    return quartersForYear(monthsObj, String(y))[q-1].data;
+  }
+  return yearTotal(monthsObj, String(Number(state.year)-1));
+}
+
+function periodsForScope(monthsObj){
+  if (state.gran === 'monthly') return monthsForYear(monthsObj, state.year).map(m=>({key:m.key,label:m.label,fullLabel:m.fullLabel,data:m.data}));
+  if (state.gran === 'quarterly') return quartersForYear(monthsObj, state.year).map(q=>({key:q.key,label:q.label,fullLabel:q.fullLabel,data:q.data}));
+  return allYearsData(monthsObj);
+}
+
+/* ============================================================
+   Delta helpers
+   ============================================================ */
 function delta(cur, prev){
-  if (prev === 0 || prev === undefined || prev === null) return null;
+  if (!prev) return null;
   return ((cur - prev) / Math.abs(prev)) * 100;
 }
 function deltaHtml(cur, prev, invert){
@@ -400,94 +522,67 @@ function deltaHtml(cur, prev, invert){
   return '<span class="kpi-delta ' + cls + '">' + arrow + ' ' + Math.abs(d).toFixed(1) + '% vs previous period</span>';
 }
 
+/* ============================================================
+   Controls: populate year / month / quarter selects
+   ============================================================ */
+function populateControls(monthsObj){
+  const years = getYears(monthsObj);
+  if (!years.includes(state.year)) years.push(state.year);
+  years.sort();
+
+  const yearSelect = document.getElementById('yearSelect');
+  yearSelect.innerHTML = years.map(y=>'<option value="'+y+'"'+(y===state.year?' selected':'')+'>'+y+'</option>').join('');
+
+  const monthSelect = document.getElementById('monthSelect');
+  monthSelect.innerHTML = MONTH_NAMES.map((name,i)=>'<option value="'+(i+1)+'"'+((i+1)===state.month?' selected':'')+'>'+name+'</option>').join('');
+
+  const quarterSelect = document.getElementById('quarterSelect');
+  quarterSelect.innerHTML = [1,2,3,4].map(q=>'<option value="'+q+'"'+(q===state.quarter?' selected':'')+'>Q'+q+' ('+QUARTER_RANGE[q]+')</option>').join('');
+
+  monthSelect.style.display = state.gran === 'monthly' ? 'inline-block' : 'none';
+  quarterSelect.style.display = state.gran === 'quarterly' ? 'inline-block' : 'none';
+
+  document.querySelectorAll('#granSeg button').forEach(b=> b.classList.toggle('active', b.dataset.g === state.gran));
+}
+
+/* ============================================================
+   Render
+   ============================================================ */
 function render(){
   const monthsObj = window.__DATA__.months || {};
-  const periods = buildPeriods(monthsObj, currentGran); // ascending
-  if (periods.length === 0){
-    document.getElementById('latestPeriodLabel').textContent = 'No data yet';
-    return;
-  }
-  const latest = periods[periods.length-1];
-  const prev = periods.length > 1 ? periods[periods.length-2] : null;
+  populateControls(monthsObj);
 
-  document.getElementById('latestPeriodLabel').textContent = latest.label;
+  const sel = resolveSelected(monthsObj);
+  const prevData = resolvePrevious(monthsObj);
+  const periods = periodsForScope(monthsObj); // chronological, within current scope
 
-  document.getElementById('kpiIncome').textContent = formatINR(latest.totalIncome);
-  document.getElementById('kpiExpense').textContent = formatINR(latest.expense);
-  document.getElementById('kpiProfit').textContent = formatINR(latest.profit);
-  document.getElementById('kpiMargin').textContent = formatPct(latest.margin);
+  document.getElementById('latestPeriodLabel').textContent = sel.label;
 
-  document.getElementById('kpiIncomeDelta').innerHTML = prev ? deltaHtml(latest.totalIncome, prev.totalIncome, false) : '';
-  document.getElementById('kpiExpenseDelta').innerHTML = prev ? deltaHtml(latest.expense, prev.expense, true) : '';
-  document.getElementById('kpiProfitDelta').innerHTML = prev ? deltaHtml(latest.profit, prev.profit, false) : '';
-  document.getElementById('kpiMarginDelta').innerHTML = prev ? deltaHtml(latest.margin, prev.margin, false) : '';
+  document.getElementById('kpiIncome').textContent = formatINR(sel.data.totalIncome);
+  document.getElementById('kpiExpense').textContent = formatINR(sel.data.expense);
+  document.getElementById('kpiProfit').textContent = formatINR(sel.data.profit);
+  document.getElementById('kpiMargin').textContent = formatPct(sel.data.margin);
 
-  document.getElementById('trendSub').textContent = periods.length + ' period' + (periods.length>1?'s':'') + ' on record (' + currentGran + ')';
+  document.getElementById('kpiIncomeDelta').innerHTML = deltaHtml(sel.data.totalIncome, prevData.totalIncome, false);
+  document.getElementById('kpiExpenseDelta').innerHTML = deltaHtml(sel.data.expense, prevData.expense, true);
+  document.getElementById('kpiProfitDelta').innerHTML = deltaHtml(sel.data.profit, prevData.profit, false);
+  document.getElementById('kpiMarginDelta').innerHTML = deltaHtml(sel.data.margin, prevData.margin, false);
 
-  // ---- trend chart ----
-  const labels = periods.map(p=>p.label);
-  const incomeData = periods.map(p=>Math.round(p.totalIncome));
-  const expenseData = periods.map(p=>Math.round(p.expense));
-  const profitData = periods.map(p=>Math.round(p.profit));
-
-  if (trendChart) trendChart.destroy();
-  trendChart = new Chart(document.getElementById('trendChart'), {
-    data: {
-      labels: labels,
-      datasets: [
-        { type:'bar', label:'Income', data:incomeData, backgroundColor:'#d9a441', borderRadius:4, order:2 },
-        { type:'bar', label:'Expense', data:expenseData, backgroundColor:'#c05f45', borderRadius:4, order:2 },
-        { type:'line', label:'Profit', data:profitData, borderColor:'#7ea083', backgroundColor:'#7ea083', tension:.3, pointRadius:4, borderWidth:2, order:1 }
-      ]
-    },
-    options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ labels:{ color:'#e9e2d0', font:{family:'Inter'} } },
-        tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + formatINR(c.raw) } } },
-      scales:{
-        x:{ ticks:{ color:'#a9b1ba' }, grid:{ color:'#2a3540' } },
-        y:{ ticks:{ color:'#a9b1ba', callback:v=>formatINR(v) }, grid:{ color:'#2a3540' } }
-      }
-    }
-  });
-
-  // ---- stacked category chart ----
-  const allCats = new Set();
-  periods.forEach(p=> Object.keys(p.expenseByCategory).forEach(c=>allCats.add(c)));
-  const catList = Array.from(allCats);
-  const stackDatasets = catList.map((cat,i)=>({
-    label: cat,
-    data: periods.map(p=> Math.round(p.expenseByCategory[cat]||0)),
-    backgroundColor: colorForCat(cat,i),
-    borderRadius:3
-  }));
-
-  if (stackChart) stackChart.destroy();
-  stackChart = new Chart(document.getElementById('stackChart'), {
-    type:'bar',
-    data:{ labels: labels, datasets: stackDatasets },
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ position:'bottom', labels:{ color:'#e9e2d0', boxWidth:10, font:{size:11} } },
-        tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + formatINR(c.raw) } } },
-      scales:{
-        x:{ stacked:true, ticks:{ color:'#a9b1ba' }, grid:{ display:false } },
-        y:{ stacked:true, ticks:{ color:'#a9b1ba', callback:v=>formatINR(v) }, grid:{ color:'#2a3540' } }
-      }
-    }
-  });
+  const scopeLabel = state.gran === 'yearly' ? 'all years on record' : (state.gran === 'quarterly' ? 'all 4 quarters of ' + state.year : 'all 12 months of ' + state.year);
+  document.getElementById('trendSub').textContent = 'Showing ' + scopeLabel;
+  document.getElementById('stackSub').textContent = 'Showing ' + scopeLabel;
 
   // ---- cost ratio cards ----
-  document.getElementById('ratioSub').textContent = latest.label + ', vs ' + (prev ? prev.label : 'no prior period');
+  document.getElementById('ratioSub').textContent = sel.label + ', vs ' + (prevData.totalIncome || prevData.expense ? 'previous period' : 'no prior period');
   const ratioGrid = document.getElementById('ratioGrid');
   ratioGrid.innerHTML = '';
-  const sortedCats = Object.entries(latest.expenseByCategory).sort((a,b)=>b[1]-a[1]);
+  const sortedCats = Object.entries(sel.data.expenseByCategory).sort((a,b)=>b[1]-a[1]);
   sortedCats.forEach(([cat, amt], i)=>{
-    const pct = latest.totalIncome ? (amt/latest.totalIncome*100) : 0;
+    const pct = sel.data.totalIncome ? (amt/sel.data.totalIncome*100) : 0;
     let trendHtml = '<span style="color:var(--text-dim)">no prior period</span>';
-    if (prev){
-      const prevAmt = prev.expenseByCategory[cat] || 0;
-      const prevPct = prev.totalIncome ? (prevAmt/prev.totalIncome*100) : 0;
+    const prevAmt = prevData.expenseByCategory[cat] || 0;
+    if (prevData.totalIncome || prevAmt){
+      const prevPct = prevData.totalIncome ? (prevAmt/prevData.totalIncome*100) : 0;
       const d = pct - prevPct;
       const cls = d <= 0 ? 'pos' : 'neg';
       const arrow = d <= 0 ? '▼' : '▲';
@@ -501,32 +596,32 @@ function render(){
       '<div class="ratio-trend">' + trendHtml + '</div>';
     ratioGrid.appendChild(div);
   });
-  // overall margin card
   const marginDiv = document.createElement('div');
   marginDiv.className = 'ratio-card';
   marginDiv.innerHTML = '<div class="ratio-cat"><span class="sw" style="background:#7ea083"></span>Net Profit Margin</div>' +
-    '<div class="ratio-pct figure">' + formatPct(latest.margin) + '</div>' +
-    '<div class="ratio-amt figure">' + formatINR(latest.profit) + ' profit</div>' +
-    '<div class="ratio-trend">' + (prev ? deltaHtml(latest.margin, prev.margin, false).replace('kpi-delta','ratio-trend-inline') : '') + '</div>';
+    '<div class="ratio-pct figure">' + formatPct(sel.data.margin) + '</div>' +
+    '<div class="ratio-amt figure">' + formatINR(sel.data.profit) + ' profit</div>' +
+    '<div class="ratio-trend">' + deltaHtml(sel.data.margin, prevData.margin, false).replace('kpi-delta','ratio-trend-inline') + '</div>';
   ratioGrid.appendChild(marginDiv);
 
-  // ---- ledger table ----
+  // ---- ledger table (all periods in scope, latest first, selected highlighted) ----
+  document.getElementById('ledgerSub').textContent = 'Latest first, within ' + (state.gran==='yearly' ? 'all years' : state.year) + ' · highlighted row is the period selected above';
   const tbody = document.getElementById('ledgerBody');
   tbody.innerHTML = '';
   const rev = [...periods].reverse();
-  rev.forEach((p, idx)=>{
+  rev.forEach(p=>{
     const tr = document.createElement('tr');
-    if (idx === 0) tr.className = 'closing';
-    tr.innerHTML = '<td>' + p.label + '</td>' +
-      '<td class="figure">' + formatINR(p.totalIncome) + '</td>' +
-      '<td class="figure">' + formatINR(p.expense) + '</td>' +
-      '<td class="figure ' + (p.profit>=0?'pos':'neg') + '">' + formatINR(p.profit) + '</td>' +
-      '<td class="figure">' + formatPct(p.margin) + '</td>';
+    if (p.key === sel.key) tr.className = 'selected';
+    tr.innerHTML = '<td>' + p.fullLabel + '</td>' +
+      '<td class="figure">' + formatINR(p.data.totalIncome) + '</td>' +
+      '<td class="figure">' + formatINR(p.data.expense) + '</td>' +
+      '<td class="figure ' + (p.data.profit>=0?'pos':'neg') + '">' + formatINR(p.data.profit) + '</td>' +
+      '<td class="figure">' + formatPct(p.data.margin) + '</td>';
     tbody.appendChild(tr);
   });
 
-  // ---- category → type detail for latest period ----
-  document.getElementById('catPeriodLabel').textContent = latest.label;
+  // ---- category → type detail for selected period ----
+  document.getElementById('catPeriodLabel').textContent = sel.label;
   const holder = document.getElementById('catDetailHolder');
   holder.innerHTML = '';
   const catType = window.__DATA__.expenseCatTypeBreakdown || {};
@@ -544,6 +639,95 @@ function render(){
     det.innerHTML = '<summary><span class="name"><span class="sw" style="background:' + colorForCat(cat,i) + '"></span>' + cat + '</span><span class="amt">' + formatINR(amt) + '</span></summary>' + typesHtml;
     holder.appendChild(det);
   });
+
+  // ---- charts (rendered last, guarded so a Chart.js load failure never blocks the rest of the UI) ----
+  renderCharts(periods);
+}
+
+function renderCharts(periods){
+  if (typeof Chart === 'undefined'){
+    console.warn('Chart.js did not load — skipping charts, rest of dashboard still works.');
+    return;
+  }
+  try {
+    const labels = periods.map(p=>p.label);
+    const incomeData = periods.map(p=>Math.round(p.data.totalIncome));
+    const expenseData = periods.map(p=>Math.round(p.data.expense));
+    const profitData = periods.map(p=>Math.round(p.data.profit));
+
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(document.getElementById('trendChart'), {
+      data: {
+        labels: labels,
+        datasets: [
+          { type:'bar', label:'Income', data:incomeData, backgroundColor:'#d9a441', borderRadius:4, order:2 },
+          { type:'bar', label:'Expense', data:expenseData, backgroundColor:'#c05f45', borderRadius:4, order:2 },
+          { type:'line', label:'Profit', data:profitData, borderColor:'#7ea083', backgroundColor:'#7ea083', tension:.3, pointRadius:4, borderWidth:2, order:1 }
+        ]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ labels:{ color:'#e9e2d0', font:{family:'Inter'} } },
+          tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + formatINR(c.raw) } } },
+        scales:{
+          x:{ ticks:{ color:'#a9b1ba' }, grid:{ color:'#2a3540' } },
+          y:{ ticks:{ color:'#a9b1ba', callback:v=>formatINR(v) }, grid:{ color:'#2a3540' } }
+        }
+      }
+    });
+
+    const allCats = new Set();
+    periods.forEach(p=> Object.keys(p.data.expenseByCategory).forEach(c=>allCats.add(c)));
+    const catList = Array.from(allCats);
+    const stackDatasets = catList.map((cat,i)=>({
+      label: cat,
+      data: periods.map(p=> Math.round(p.data.expenseByCategory[cat]||0)),
+      backgroundColor: colorForCat(cat,i),
+      borderRadius:3
+    }));
+
+    if (stackChart) stackChart.destroy();
+    stackChart = new Chart(document.getElementById('stackChart'), {
+      type:'bar',
+      data:{ labels: labels, datasets: stackDatasets },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ position:'bottom', labels:{ color:'#e9e2d0', boxWidth:10, font:{size:11} } },
+          tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + formatINR(c.raw) } } },
+        scales:{
+          x:{ stacked:true, ticks:{ color:'#a9b1ba' }, grid:{ display:false } },
+          y:{ stacked:true, ticks:{ color:'#a9b1ba', callback:v=>formatINR(v) }, grid:{ color:'#2a3540' } }
+        }
+      }
+    });
+  } catch (err) {
+    console.warn('Chart rendering failed, rest of dashboard still works.', err);
+  }
+}
+
+/* ============================================================
+   Data warnings
+   ============================================================ */
+function showWarnings(){
+  const banner = document.getElementById('warnBanner');
+  const list = document.getElementById('warnList');
+  const warnings = (window.__DATA__.warnings || []).slice();
+
+  const monthsObj = window.__DATA__.months || {};
+  const totals = Object.values(monthsObj).reduce((a,m)=>({inc:a.inc+(m.totalIncome||0), exp:a.exp+(m.expense||0)}), {inc:0,exp:0});
+  if (totals.inc === 0 && totals.exp > 0){
+    warnings.push("Income totals are \u20b90 across every period while expenses are not — the Sales / Other Income sheet columns likely aren't matching. Open your Apps Script URL with ?debug=1 to see the exact headers it found.");
+  }
+  if (totals.exp === 0 && totals.inc > 0){
+    warnings.push("Expense totals are \u20b90 across every period — check the Expense sheet's Amount / Expence Month columns via ?debug=1.");
+  }
+
+  if (warnings.length){
+    list.innerHTML = warnings.map(w=>'<li>'+w+'</li>').join('');
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
 }
 
 /* ============================================================
@@ -552,14 +736,13 @@ function render(){
 document.getElementById('granSeg').addEventListener('click', (e)=>{
   const btn = e.target.closest('button');
   if (!btn) return;
-  document.querySelectorAll('#granSeg button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  currentGran = btn.dataset.g;
+  state.gran = btn.dataset.g;
   render();
 });
-
+document.getElementById('yearSelect').addEventListener('change', (e)=>{ state.year = e.target.value; render(); });
+document.getElementById('monthSelect').addEventListener('change', (e)=>{ state.month = Number(e.target.value); render(); });
+document.getElementById('quarterSelect').addEventListener('change', (e)=>{ state.quarter = Number(e.target.value); render(); });
 document.getElementById('printBtn').addEventListener('click', ()=> window.print());
-
 window.addEventListener('beforeprint', ()=>{
   document.querySelectorAll('.cat-detail').forEach(d=> d.setAttribute('open',''));
 });
@@ -572,7 +755,9 @@ document.getElementById('genTime').textContent = 'Generated ' + new Date().toLoc
 window.__DATA__ = SEED_DATA;
 
 function boot(){
+  pickDefaultState(window.__DATA__.months || {});
   render();
+  showWarnings();
 }
 
 if (CONFIG.dataUrl){
