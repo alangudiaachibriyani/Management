@@ -304,7 +304,7 @@
     <button class="btn-print" id="printBtn">🖨 Print / Save as PDF</button>
   </div>
 
-  <p class="kpi-period-label">Showing: <b id="latestPeriodLabel">—</b> &nbsp;·&nbsp; compared with previous period</p>
+  <p class="kpi-period-label">Showing: <b id="latestPeriodLabel">—</b> &nbsp;·&nbsp; compared with previous period<span id="excludedNote" style="display:block; margin-top:4px; font-size:12px;"></span></p>
 
   <div class="kpi-row">
     <div class="kpi-card income">
@@ -412,7 +412,7 @@ const FALLBACK_PALETTE = ['#c05f45','#d9a441','#7ea083','#6c8faa','#97728f','#b0
 function colorForCat(cat, idx){ return CAT_COLORS[cat] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length]; }
 
 function emptyPeriod(){
-  return { salesIncome:0, otherIncome:0, totalIncome:0, expense:0, profit:0, margin:0, expenseByCategory:{}, expenseTypeBreakdown:{}, incomeBySource:{} };
+  return { salesIncome:0, otherIncome:0, totalIncome:0, expense:0, profit:0, margin:0, expenseByCategory:{}, expenseTypeBreakdown:{}, excludedExpense:0, incomeBySource:{} };
 }
 function addInto(target, src){
   target.salesIncome += src.salesIncome||0;
@@ -420,6 +420,7 @@ function addInto(target, src){
   target.totalIncome += src.totalIncome||0;
   target.expense += src.expense||0;
   target.profit += src.profit||0;
+  target.excludedExpense = (target.excludedExpense||0) + (src.excludedExpense||0);
   Object.entries(src.expenseByCategory||{}).forEach(([c,v])=>{ target.expenseByCategory[c]=(target.expenseByCategory[c]||0)+v; });
   Object.entries(src.expenseTypeBreakdown||{}).forEach(([cat,types])=>{
     if (!target.expenseTypeBreakdown[cat]) target.expenseTypeBreakdown[cat] = {};
@@ -590,6 +591,10 @@ function render(){
   document.getElementById('kpiIncomeDelta').innerHTML = deltaHtml(sel.data.totalIncome, prevData.totalIncome, false);
   document.getElementById('kpiExpenseDelta').innerHTML = deltaHtml(sel.data.expense, prevData.expense, true);
   document.getElementById('kpiProfitDelta').innerHTML = deltaHtml(sel.data.profit, prevData.profit, false);
+  const exNote = document.getElementById('excludedNote');
+  exNote.textContent = sel.data.excludedExpense > 0
+    ? 'Excludes ' + formatINR(sel.data.excludedExpense) + ' of ' + EXCLUDED_CATEGORIES.join(', ') + ' purchases (not counted in expense or profit)'
+    : '';
   document.getElementById('kpiMarginDelta').innerHTML = deltaHtml(sel.data.margin, prevData.margin, false);
 
   const scopeLabel = state.gran === 'yearly' ? 'all years on record' : (state.gran === 'quarterly' ? 'all 4 quarters of ' + state.year : 'all 12 months of ' + state.year);
@@ -785,7 +790,34 @@ document.getElementById('genTime').textContent = 'Generated ' + new Date().toLoc
    ============================================================ */
 window.__DATA__ = SEED_DATA;
 
+/* ============================================================
+   Exclusions — categories kept OUT of the P&L (one-time capital
+   spend, tracked separately). Edit this list to change behaviour;
+   set it to [] to count everything again.
+   ============================================================ */
+const EXCLUDED_CATEGORIES = ['Asset'];
+
+function applyExclusions(data){
+  const ex = EXCLUDED_CATEGORIES.map(c=>c.toLowerCase());
+  Object.values(data.months || {}).forEach(m=>{
+    let removed = 0;
+    Object.keys(m.expenseByCategory || {}).forEach(cat=>{
+      if (ex.includes(cat.toLowerCase())){
+        removed += m.expenseByCategory[cat] || 0;
+        delete m.expenseByCategory[cat];
+        if (m.expenseTypeBreakdown) delete m.expenseTypeBreakdown[cat];
+      }
+    });
+    m.excludedExpense = removed;
+    m.expense = (m.expense || 0) - removed;
+    m.profit = (m.totalIncome || 0) - m.expense;
+    m.margin = m.totalIncome ? (m.profit / m.totalIncome * 100) : 0;
+  });
+  return data;
+}
+
 function boot(){
+  applyExclusions(window.__DATA__);
   pickDefaultState(window.__DATA__.months || {});
   render();
   showWarnings();

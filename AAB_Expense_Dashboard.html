@@ -212,7 +212,7 @@
     <button class="btn-print" id="printBtn">🖨 Print / Save as PDF</button>
   </div>
 
-  <p class="kpi-period-label">Showing: <b id="periodLabel">—</b> &nbsp;·&nbsp; compared with previous period</p>
+  <p class="kpi-period-label">Showing: <b id="periodLabel">—</b> &nbsp;·&nbsp; compared with previous period<span id="excludedNote" style="display:block; margin-top:4px; font-size:12px;"></span></p>
 
   <div class="kpi-row">
     <div class="kpi-card total">
@@ -437,6 +437,12 @@ function render(){
 
   const label = periodLabelFor(state.gran, state.year, state.month, state.quarter);
   document.getElementById('periodLabel').textContent = label;
+
+  const excludedCur = filterTxns(window.__EXCLUDED_TXNS__ || [], state.gran, state.year, state.month, state.quarter);
+  const excludedSum = excludedCur.reduce((a,t)=>a+t.amount,0);
+  document.getElementById('excludedNote').textContent = excludedSum > 0
+    ? 'Excludes ' + formatINR(excludedSum) + ' of ' + EXCLUDED_CATEGORIES.join(', ') + ' purchases (' + excludedCur.length + ' transactions) — not counted below'
+    : '';
 
   const curTotal = cur.reduce((a,t)=>a+t.amount,0);
   const prevTotal = prev.reduce((a,t)=>a+t.amount,0);
@@ -663,7 +669,19 @@ document.getElementById('genTime').textContent = 'Generated ' + new Date().toLoc
 
 /* ============================================================ Load ============================================================ */
 window.__DATA__ = SEED_DATA;
-function boot(){ pickDefaultState(window.__DATA__.transactions || []); render(); showWarnings(); }
+/* Categories kept OUT of this analysis (one-time capital spend, tracked in a
+   separate asset dashboard). Edit the list, or set it to [] to count everything. */
+const EXCLUDED_CATEGORIES = ['Asset'];
+window.__EXCLUDED_TXNS__ = [];
+
+function applyExclusions(){
+  const ex = EXCLUDED_CATEGORIES.map(c=>c.toLowerCase());
+  const all = window.__DATA__.transactions || [];
+  window.__EXCLUDED_TXNS__ = all.filter(t=>ex.includes((t.category||'').toLowerCase()));
+  window.__DATA__.transactions = all.filter(t=>!ex.includes((t.category||'').toLowerCase()));
+}
+
+function boot(){ applyExclusions(); pickDefaultState(window.__DATA__.transactions || []); render(); showWarnings(); }
 
 if (CONFIG.dataUrl){
   fetch(CONFIG.dataUrl).then(r=>r.json()).then(json=>{
