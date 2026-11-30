@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AAB Timesheet</title>
+<script src="AAB_timesheet_config.js"></script>
+<style>
+:root{--ink:#1d2a27;--g:#0f5c4d;--gl:#e4efeb;--bg:#f1f4f2;--ln:#d3ddd9;--bad:#b3261e;--ok:#1d7a46;--mu:#5b6b66}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font:700 24px Georgia,serif;margin:6px 0 2px}
+.sub{color:var(--mu);margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.t{display:flex;gap:4px}
+button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:6px;background:var(--g);color:#fff;font:600 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.s{width:auto;margin:0 0 0 6px;padding:5px 10px;font-size:13px;background:var(--gl);color:var(--g)}
+button.d{color:var(--bad);background:#f8e6e4}
+.msg{margin-top:10px;font-weight:600;min-height:1em}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.dur{margin-top:10px;font-weight:700;color:var(--g)}
+.e{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--ln)}
+.e small{display:block;color:var(--mu)}
+.hide{display:none}
+#cfg{background:var(--bad);color:#fff;padding:10px;border-radius:6px;margin-bottom:14px;font-weight:600}
+</style></head><body><main>
+<h1>AAB Timesheet</h1>
+<p class="sub">Enter your work hours for today or yesterday.</p>
+<div id="cfg" class="hide">Apps Script URL is not set. Edit AAB_timesheet_config.js.</div>
+
+<section class="card" id="login">
+  <label for="emp">Your name</label><select id="emp"><option value="">Loading…</option></select>
+  <label for="pin">4-digit PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <button id="go">Unlock</button><div id="m1" class="msg"></div>
+</section>
+
+<div id="work" class="hide">
+  <section class="card">
+    <div class="row">
+      <div><label for="date">Date</label><select id="date"></select></div>
+      <div><label for="day">Day</label><input id="day" readonly></div>
+    </div>
+    <div class="row">
+      <div><label>From</label><div class="t"><select id="fh"></select><select id="fm"></select><select id="fa"><option>AM</option><option>PM</option></select></div></div>
+      <div><label>To</label><div class="t"><select id="th"></select><select id="tm"></select><select id="ta"><option>AM</option><option selected>PM</option></select></div></div>
+    </div>
+    <div class="dur" id="dur"></div>
+    <label for="cat">Category</label><input id="cat" list="cl" autocomplete="off" placeholder="Pick one or type a new one">
+    <datalist id="cl"></datalist>
+    <label for="sub">Sub-category</label><input id="sub" list="sl" autocomplete="off" placeholder="Pick one or type a new one">
+    <datalist id="sl"></datalist>
+    <label for="notes">Notes</label><textarea id="notes" rows="2" placeholder="What did you work on?"></textarea>
+    <button id="add">Add entry</button><div id="m2" class="msg"></div>
+  </section>
+
+  <section class="card">
+    <strong>Your entries</strong>
+    <div id="list"><p class="sub">No entries yet. Add one above.</p></div>
+    <div class="dur" id="tot"></div>
+    <button id="submit" disabled>Submit timesheet</button><div id="m3" class="msg"></div>
+  </section>
+</div>
+
+<script>
+const URL_=(window.AAB_TIMESHEET_CONFIG||{}).SCRIPT_URL,$=id=>document.getElementById(id);
+let emp=null,pin='',cats=[],list=[],sid=newSid();
+function newSid(){return(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random()).toString()}
+const say=(id,t,c)=>{const e=$(id);e.textContent=t||'';e.className='msg '+(c||'')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hm=m=>Math.floor(m/60)+'h '+m%60+'m';
+const fmt=m=>{const h=Math.floor(m/60);return((h+11)%12+1)+':'+('0'+m%60).slice(-2)+' '+(h>=12?'PM':'AM')};
+const addDays=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dayName=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'});
+const niceDate=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+
+function jsonp(p){return new Promise((res,rej)=>{
+  const cb='cb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');
+  const t=setTimeout(()=>{s.remove();rej(new Error('Timed out'))},20000);
+  window[cb]=d=>{clearTimeout(t);delete window[cb];s.remove();res(d)};
+  s.onerror=()=>{clearTimeout(t);s.remove();rej(new Error('Network error'))};
+  s.src=URL_+'?'+new URLSearchParams({...p,callback:cb});document.head.appendChild(s)})}
+
+// time selects
+const fill=(id,vals)=>$(id).innerHTML=vals.map(v=>`<option>${v}</option>`).join('');
+const H=[...Array(12)].map((_,i)=>i+1),M=[...Array(12)].map((_,i)=>('0'+i*5).slice(-2));
+['fh','th'].forEach(i=>fill(i,H));['fm','tm'].forEach(i=>fill(i,M));
+const val=p=>(($(p+'h').value%12)+($(p+'a').value==='PM'?12:0))*60+ +$(p+'m').value;
+const setT=(p,m)=>{const h=Math.floor(m/60);$(p+'h').value=(h+11)%12+1;$(p+'m').value=('0'+m%60).slice(-2);$(p+'a').value=h>=12?'PM':'AM'};
+function dur(){const f=val('f'),t=val('t');
+  $('dur').textContent=t>f?'Worked: '+hm(t-f):'End time must be after start time (split night shifts into two entries)';
+  $('dur').style.color=t>f?'':'var(--bad)'}
+['fh','fm','fa','th','tm','ta'].forEach(i=>$(i).onchange=dur);
+
+function subs(){const c=$('cat').value.trim().toLowerCase();
+  $('sl').innerHTML=cats.filter(k=>k.c.toLowerCase()===c).map(k=>`<option value="${esc(k.s)}">`).join('')}
+function catOpts(){$('cl').innerHTML=[...new Set(cats.map(k=>k.c))].map(c=>`<option value="${esc(c)}">`).join('')}
+$('cat').oninput=subs;
+$('date').onchange=()=>$('day').value=dayName($('date').value);
+
+function render(){
+  $('list').innerHTML=list.length?list.map((x,i)=>`<div class="e"><div><b>${niceDate(x.date)}</b> ${dayName(x.date).slice(0,3)} · ${fmt(x.f)} – ${fmt(x.t)} (${hm(x.t-x.f)})<small>${esc(x.cat)} / ${esc(x.sub)}</small><small>${esc(x.notes)}</small></div><div><button class="s" onclick="edit(${i})">Edit</button><button class="s d" onclick="del(${i})">Delete</button></div></div>`).join(''):'<p class="sub">No entries yet. Add one above.</p>';
+  $('tot').textContent=list.length?'Total: '+hm(list.reduce((a,x)=>a+x.t-x.f,0)):'';
+  $('submit').disabled=!list.length}
+function del(i){list.splice(i,1);render()}
+function edit(i){const x=list.splice(i,1)[0];$('date').value=x.date;$('day').value=dayName(x.date);setT('f',x.f);setT('t',x.t);
+  $('cat').value=x.cat;subs();$('sub').value=x.sub;$('notes').value=x.notes;render();dur();say('m2','Editing: change it and press Add entry','ok')}
+
+$('add').onclick=()=>{
+  const d=$('date').value,f=val('f'),t=val('t'),c=$('cat').value.trim(),s=$('sub').value.trim(),n=$('notes').value.trim();
+  if(t<=f)return say('m2','End time must be after start time','bad');
+  if(!c||!s||!n)return say('m2','Category, sub-category and notes are all required','bad');
+  if(list.some(x=>x.date===d&&f<x.t&&x.f<t))return say('m2','This time overlaps another entry in your list','bad');
+  list.push({date:d,f,t,cat:c,sub:s,notes:n});
+  if(!cats.some(k=>k.c.toLowerCase()===c.toLowerCase()&&k.s.toLowerCase()===s.toLowerCase())){cats.push({c,s});catOpts()}
+  $('sub').value='';$('notes').value='';render();say('m2','Entry added','ok')};
+
+$('go').onclick=async()=>{
+  if(!$('emp').value)return say('m1','Select your name','bad');
+  if(!/^\d{4}$/.test($('pin').value))return say('m1','Enter your 4-digit PIN','bad');
+  $('go').disabled=true;say('m1','Checking…');
+  try{const r=await jsonp({action:'verify',id:$('emp').value,pin:$('pin').value});
+    if(!r.ok)return say('m1',r.error||'Wrong PIN','bad');
+    emp=$('emp').selectedOptions[0].textContent;pin=$('pin').value;
+    $('login').classList.add('hide');$('work').classList.remove('hide');say('m1','');
+    $('day').value=dayName($('date').value);dur()
+  }catch(e){say('m1',e.message,'bad')}finally{$('go').disabled=false}};
+
+$('submit').onclick=async()=>{
+  $('submit').disabled=true;say('m3','Submitting…');
+  const body={action:'submit',id:$('emp').value,pin,submissionId:sid,entries:list};
+  let r;
+  try{r=await(await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})).json()}
+  catch(e){try{const s=await jsonp({action:'status',sid});
+    r=s.found?{ok:true,email:'your email'}:{ok:false,error:'Could not confirm the submission. Check your connection and press Submit again.'}}
+    catch(e2){r={ok:false,error:'Network error. Press Submit again.'}}}
+  if(!r.ok){say('m3',r.error,'bad');$('submit').disabled=false;return}
+  const note=r.emailed===false?'Saved, but the email could not be sent.':'Confirmation emailed to '+r.email+'.';
+  list=[];sid=newSid();pin='';$('pin').value='';render();
+  $('work').classList.add('hide');$('login').classList.remove('hide');
+  say('m1','Timesheet submitted. '+note,'ok')};
+
+(async function init(){
+  if(!URL_||/PASTE_/.test(URL_)){$('cfg').classList.remove('hide');$('emp').innerHTML='<option value="">Not configured</option>';return}
+  try{const r=await jsonp({action:'init'});if(!r.ok)throw new Error(r.error);
+    $('emp').innerHTML='<option value="">Select your name</option>'+r.employees.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
+    $('date').innerHTML=[r.today,addDays(r.today,-1)].map((d,i)=>`<option value="${d}">${niceDate(d)}${i?' (yesterday)':' (today)'}</option>`).join('');
+    cats=r.categories;catOpts();dur();render()
+  }catch(e){$('emp').innerHTML='<option value="">Could not load</option>';say('m1','Could not load data: '+e.message,'bad')}
+})();
+</script></main></body></html>
