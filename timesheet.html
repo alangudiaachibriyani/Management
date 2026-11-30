@@ -49,10 +49,10 @@ button.d{color:var(--bad);background:#f8e6e4}
       <div><label>To</label><div class="t"><select id="th"></select><select id="tm"></select><select id="ta"><option>AM</option><option selected>PM</option></select></div></div>
     </div>
     <div class="dur" id="dur"></div>
-    <label for="cat">Category</label><input id="cat" list="cl" autocomplete="off" placeholder="Pick one or type a new one">
-    <datalist id="cl"></datalist>
-    <label for="sub">Sub-category</label><input id="sub" list="sl" autocomplete="off" placeholder="Pick one or type a new one">
-    <datalist id="sl"></datalist>
+    <label for="cat">Category</label><select id="cat"></select>
+    <input id="catn" class="hide" placeholder="New category name" style="margin-top:6px">
+    <label for="sub">Sub-category</label><select id="sub"></select>
+    <input id="subn" class="hide" placeholder="New sub-category name" style="margin-top:6px">
     <label for="notes">Notes</label><textarea id="notes" rows="2" placeholder="What did you work on?"></textarea>
     <button id="add">Add entry</button><div id="m2" class="msg"></div>
   </section>
@@ -95,10 +95,17 @@ function dur(){const f=val('f'),t=val('t');
   $('dur').style.color=t>f?'':'var(--bad)'}
 ['fh','fm','fa','th','tm','ta'].forEach(i=>$(i).onchange=dur);
 
-function subs(){const c=$('cat').value.trim().toLowerCase();
-  $('sl').innerHTML=cats.filter(k=>k.c.toLowerCase()===c).map(k=>`<option value="${esc(k.s)}">`).join('')}
-function catOpts(){$('cl').innerHTML=[...new Set(cats.map(k=>k.c))].map(c=>`<option value="${esc(c)}">`).join('')}
-$('cat').oninput=subs;
+const NEW='__new__';
+const opts=(a,txt)=>a.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')+`<option value="${NEW}">+ Create new ${txt}…</option>`;
+const getCat=()=>$('cat').value===NEW?$('catn').value.trim():$('cat').value;
+const getSub=()=>$('sub').value===NEW?$('subn').value.trim():$('sub').value;
+function catOpts(){$('cat').innerHTML='<option value="">Select category</option>'+opts([...new Set(cats.map(k=>k.c))],'category')}
+function subs(){const c=$('cat').value;$('catn').classList.toggle('hide',c!==NEW);
+  $('sub').innerHTML='<option value="">Select sub-category</option>'+opts(c&&c!==NEW?cats.filter(k=>k.c===c).map(k=>k.s):[],'sub-category');
+  if(c===NEW)$('sub').value=NEW;
+  $('subn').classList.toggle('hide',$('sub').value!==NEW)}
+$('cat').onchange=subs;
+$('sub').onchange=()=>$('subn').classList.toggle('hide',$('sub').value!==NEW);
 $('date').onchange=()=>$('day').value=dayName($('date').value);
 
 function render(){
@@ -110,13 +117,15 @@ function edit(i){const x=list.splice(i,1)[0];$('date').value=x.date;$('day').val
   $('cat').value=x.cat;subs();$('sub').value=x.sub;$('notes').value=x.notes;render();dur();say('m2','Editing: change it and press Add entry','ok')}
 
 $('add').onclick=()=>{
-  const d=$('date').value,f=val('f'),t=val('t'),c=$('cat').value.trim(),s=$('sub').value.trim(),n=$('notes').value.trim();
+  const d=$('date').value,f=val('f'),t=val('t'),n=$('notes').value.trim();let c=getCat(),s=getSub();
   if(t<=f)return say('m2','End time must be after start time','bad');
   if(!c||!s||!n)return say('m2','Category, sub-category and notes are all required','bad');
   if(list.some(x=>x.date===d&&f<x.t&&x.f<t))return say('m2','This time overlaps another entry in your list','bad');
+  const hc=cats.find(k=>k.c.toLowerCase()===c.toLowerCase());if(hc)c=hc.c;
+  const hs=cats.find(k=>k.c===c&&k.s.toLowerCase()===s.toLowerCase());if(hs)s=hs.s;else cats.push({c,s});
   list.push({date:d,f,t,cat:c,sub:s,notes:n});
-  if(!cats.some(k=>k.c.toLowerCase()===c.toLowerCase()&&k.s.toLowerCase()===s.toLowerCase())){cats.push({c,s});catOpts()}
-  $('sub').value='';$('notes').value='';render();say('m2','Entry added','ok')};
+  catOpts();$('cat').value=c;subs();$('catn').value='';$('subn').value='';$('notes').value='';
+  render();say('m2','Entry added','ok')};
 
 $('go').onclick=async()=>{
   if(!$('emp').value)return say('m1','Select your name','bad');
@@ -148,7 +157,7 @@ $('submit').onclick=async()=>{
   try{const r=await jsonp({action:'init'});if(!r.ok)throw new Error(r.error);
     $('emp').innerHTML='<option value="">Select your name</option>'+r.employees.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
     $('date').innerHTML=[r.today,addDays(r.today,-1)].map((d,i)=>`<option value="${d}">${niceDate(d)}${i?' (yesterday)':' (today)'}</option>`).join('');
-    cats=r.categories;catOpts();dur();render()
+    cats=r.categories;catOpts();subs();dur();render()
   }catch(e){$('emp').innerHTML='<option value="">Could not load</option>';say('m1','Could not load data: '+e.message,'bad')}
 })();
 </script></main></body></html>
