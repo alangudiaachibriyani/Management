@@ -1,137 +1,295 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AAB Team Workload</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<title>AAB Timesheet Dashboard</title>
 <script src="AAB_timesheet_config.js"></script>
 <style>
-:root{--bg:#14110e;--pn:#1d1914;--ln:#33291f;--tx:#efe6d8;--mu:#a39683;--cu:#c9772f;--go:#d9b44a;--sg:#6f9b7d}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:16px}
-h1{font:600 26px Fraunces,Georgia,serif;margin:4px 0 12px}h1 span{color:var(--cu)}
-h2{font:600 16px Fraunces,Georgia,serif;margin:0 0 10px;color:var(--go)}
-.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
-.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-.bar div{flex:1;min-width:130px}
-label{display:block;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
-select,input{width:100%;padding:8px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:6px;font:inherit;color-scheme:dark}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.card,.pn{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px}
-.pn{margin-bottom:14px}
-.k{font:500 24px "IBM Plex Mono",monospace;color:var(--tx)}.l{font-size:12px;color:var(--mu)}
+@font-face{font-family:"AAB Head";font-weight:800;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/catamaran-latin-800-normal.woff2") format("woff2")}
+@font-face{font-family:"AAB Text";font-weight:400;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/mukta-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"AAB Text";font-weight:600;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/mukta-latin-600-normal.woff2") format("woff2")}
+:root{color-scheme:light;--indigo:#25205c;--crimson:#b81d2e;--gold:#f2c200;--ink:#1b1a22;--mu:#625e70;--ln:#e9e5ef;--bg:#f4f1f6;--soft:#f6f3fa;--head:"AAB Head","Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 "AAB Text","Segoe UI",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+h1{font:800 34px/1.1 var(--head);color:var(--indigo);letter-spacing:-.3px}
+h2{font:800 21px/1.2 var(--head);color:var(--indigo)}
+.top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.top>div:first-child{flex:1 1 300px}
+.sub,.note{color:var(--mu)}.note{font-size:14.5px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:42px;padding:0 16px;border-radius:21px;background:#fff;color:var(--indigo);font-weight:600;border:1px solid #d6d0e2}
+.btn:hover{background:var(--soft)}.btn.p{background:var(--indigo);color:#fff;border-color:var(--indigo)}.btn.p:hover{background:#38318a}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 14px}
+.filters label{flex:1 1 170px;font-size:14px;font-weight:600;color:var(--mu)}
+.filters select,.filters input,#q{display:block;width:100%;height:44px;margin-top:3px;padding:0 12px;border:1px solid #d6d0e2;border-radius:10px;background:#fff;font-size:16px;font-weight:400;color:var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #d9d3e4;margin-bottom:18px;overflow-x:auto}
+.tabs button{padding:9px 16px;font-weight:600;color:var(--mu);white-space:nowrap;border-bottom:3px solid transparent;outline-offset:-3px}
+.tabs button[aria-selected=true]{color:var(--indigo);border-color:var(--crimson)}
+.lead{font-size:19px;line-height:1.45;margin-bottom:18px;max-width:75ch}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:16px;box-shadow:0 1px 2px #25205c14,0 8px 24px #25205c12;margin-bottom:20px}
+.kpis div{padding:16px 20px}.kpis div+div{border-left:1px solid var(--ln)}
+.kpis dt{font-size:14.5px;color:var(--mu)}.kpis dd{font:800 29px/1.2 var(--head)}.kpis small{display:block;font:400 14px/1.35 "AAB Text","Segoe UI",sans-serif;color:var(--mu)}
+.pn{background:#fff;border-radius:16px;box-shadow:0 1px 2px #25205c14,0 8px 24px #25205c12;padding:20px;margin-bottom:20px}
+.pn>.note{margin:2px 0 14px}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px;margin-bottom:20px}
+.man{background:#fff;border-radius:16px;box-shadow:0 1px 2px #25205c14,0 8px 24px #25205c12;padding:18px;display:flex;flex-direction:column;width:100%}
+button.man:hover{box-shadow:0 0 0 2px var(--indigo)}
+.man .nm{font-weight:600;font-size:17px;display:flex;align-items:center;gap:8px}
+.dot{display:inline-block;flex:none;width:12px;height:12px;border-radius:4px;background:var(--c)}
+.man .hr{font:800 32px/1.2 var(--head)}.man .hr small{font:400 15px "AAB Text","Segoe UI",sans-serif;color:var(--mu)}
+.man .st{font-size:14.5px;color:var(--mu);margin-bottom:10px}
+.man .tp{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--ln);font-size:15px}
+.man .tp span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.man .ls{margin-top:auto;padding-top:8px;font-size:14px;color:var(--mu)}
 .sc{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
-th,td{padding:5px 8px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
-th{font-size:11px;color:var(--mu);font-weight:600}
-.hm th,.hm td{text-align:center;padding:4px;min-width:30px;border:1px solid var(--bg)}
-.hm td{font:500 11px "IBM Plex Mono",monospace}.hm th small{display:block;font-weight:400}
-.hm .we{color:var(--go)}.hm td:first-child,.hm th:first-child{text-align:left;min-width:90px;position:sticky;left:0;background:var(--pn)}
-.chart{display:flex;gap:3px;align-items:flex-end;overflow-x:auto;padding-bottom:4px}
-.bc{flex:1;min-width:22px;display:flex;flex-direction:column;align-items:center}
-.st{height:160px;width:100%;display:flex;flex-direction:column-reverse}.st i{display:block}
-.bc span{font-size:10px;color:var(--mu);margin-top:3px}
-.lg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:12px;color:var(--mu)}
-.lg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-.row{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
-.row u{display:block;height:10px;background:var(--cu);border-radius:3px;text-decoration:none}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:760px){.two{grid-template-columns:1fr}.row{grid-template-columns:100px 1fr 60px}}
-button{padding:8px 12px;border:0;border-radius:6px;background:var(--cu);color:#1a120b;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
-#err{background:#8c2a1d;padding:10px;border-radius:6px;margin-bottom:12px;font-weight:600}
-.hide{display:none}
-</style></head><body><main>
-<h1>AAB <span>Team Workload</span></h1>
-<div id="err" class="hide"></div>
-<div class="bar">
-  <div><label>Person</label><select id="who"><option value="">Whole team</option></select></div>
-  <div><label>Period</label><select id="per">
-    <option value="week">This week</option><option value="month">This month</option><option value="last">Last month</option>
-    <option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option><option value="cus">Custom</option></select></div>
-  <div class="cus hide"><label>From</label><input type="date" id="from"></div>
-  <div class="cus hide"><label>To</label><input type="date" id="to"></div>
-  <div><label>Category</label><select id="cat"><option value="">All categories</option></select></div>
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-size:14px;font-weight:600;color:var(--mu);white-space:nowrap}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm{border-collapse:separate;border-spacing:2px}
+.hm th,.hm td{border:0;padding:0;text-align:center;font-size:13px;height:34px;min-width:29px;vertical-align:middle;font-variant-numeric:tabular-nums}
+.hm th small{display:block;font-weight:400;font-size:12px;line-height:1.1}.hm .we{color:var(--crimson)}
+.hm td{border-radius:5px;background:#f7f5fa}
+.hm tr>:first-child{position:sticky;left:0;background:#fff;text-align:left;padding-right:10px;white-space:nowrap;font-size:15px;color:var(--ink);font-weight:400;border-radius:0;z-index:1}
+.hm tr>:last-child{background:none;font-weight:600;font-size:14px;padding-left:8px;text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14.5px;margin-bottom:14px}.lg span{display:flex;align-items:center;gap:7px}
+.cols{display:flex;gap:6px;height:230px;border-bottom:1px solid #c2c2c2}
+.cols>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.cols b{font-size:13.5px;font-weight:600;margin-bottom:3px}
+.stk{width:100%;max-width:24px;display:flex;flex-direction:column;gap:2px}.stk i{display:block;min-height:1px;background:var(--c)}.stk i:first-child{border-radius:4px 4px 0 0}
+.xl{display:flex;gap:6px;font-size:13px;color:var(--mu);padding-top:5px;text-align:center}.xl span{flex:1;line-height:1.2}
+.cr{display:grid;grid-template-columns:150px 1fr 66px;gap:10px;align-items:center;width:100%;min-height:36px;padding:3px 6px;border-radius:8px}
+button.cr:hover{background:var(--soft)}
+.cr .bar{display:flex;gap:2px;height:16px}.cr .bar i{background:var(--c)}.cr .bar i:last-child{border-radius:0 4px 4px 0}
+.cr>span:first-child{line-height:1.2;overflow-wrap:anywhere}
+.link{color:var(--indigo);text-decoration:underline;font-weight:600;padding:6px 0}
+.chk{list-style:none;margin-top:14px}.chk li{padding:9px 0;border-top:1px solid var(--ln)}.chk small{display:block;font-size:14.5px;color:var(--mu)}
+.rp h2{display:flex;align-items:center;gap:10px}.rp .n b{font-weight:600}
+.rp td ul{list-style:none}.rp td li{padding-bottom:3px}.rp td li span{color:var(--mu);font-size:14px}
+.rp .w small{display:block;color:var(--mu);font-size:14.5px}
+.rp tfoot td{font-weight:600;border-bottom:0}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.tools #q{flex:1 1 260px;width:auto;margin:0}
+.nw{white-space:nowrap}
+#err{background:#fbe3e5;color:#8f1624;padding:12px 16px;border-radius:10px;margin:14px 0;font-weight:600}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:290px;padding:8px 12px;border-radius:8px;background:var(--ink);color:#fff;font-size:14.5px;line-height:1.4;white-space:pre-line}
+[hidden]{display:none!important}
+.load{padding:60px 0;text-align:center;color:var(--mu)}
+@media(max-width:900px){.two{grid-template-columns:1fr;gap:0}.kpis{grid-template-columns:1fr 1fr}.kpis div:nth-child(3){border-left:0}.kpis div:nth-child(n+3){border-top:1px solid var(--ln)}}
+@media(max-width:560px){main{padding:18px 14px 40px}h1{font-size:28px}.kpis div{padding:12px 14px}.kpis dd{font-size:23px}.pn{padding:16px 14px}.lead{font-size:17px}.filters label{flex-basis:44%}
+ .cr{grid-template-columns:108px 1fr 58px;font-size:15px}
+ .rp table,.rp tbody,.rp tfoot,.rp tr,.log table,.log tbody{display:block}.rp thead,.log thead{display:none}
+ .rp tr,.log tr{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--ln)}.rp td,.log td{padding:0;border:0}.rp .w,.rp .d,.log .x{flex:1 0 100%}
+ .rp td.n[data-l]::after{content:" " attr(data-l);color:var(--mu)}}
+@media print{@page{size:A4;margin:11mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff;font-size:11.5px}main{max-width:none;padding:0}.acts,.filters,.tabs,.tools,.link,#tip{display:none!important}
+ h1{font-size:24px}h2{font-size:16px}.lead{font-size:13px;margin:8px 0}.pn,.man,.kpis{box-shadow:none;border:1px solid #d9d3e4;border-radius:8px;padding:10px;margin-bottom:10px}.kpis{padding:0}.kpis div{padding:8px 10px}.kpis dd{font-size:19px}
+ .people{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}.man .hr{font-size:20px}.man *,.note,.sub,.kpis *:not(dd),.rp *:not(h2),.chk small{font-size:11px!important}
+ .sc{overflow:visible}.hm{border-spacing:1px}.hm th,.hm td{min-width:0;height:22px;font-size:8.5px!important;padding:0}.hm tr>:first-child{font-size:10px!important}.hm th small{font-size:8px!important}
+ .cols{height:150px}.cr{grid-template-columns:95px 1fr 48px;min-height:22px}.cr .bar{height:11px}th,td{padding:4px 6px}
+ .man,.two,.cr,tr,.kpis{break-inside:avoid}thead{display:table-header-group}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div><h1>Timesheet Dashboard</h1><p class="sub" id="when">Alangudi Aachi Biriyani</p></div>
+  <div class="acts"><button class="btn" id="ref">Refresh</button><button class="btn" id="csv">Download CSV</button><button class="btn p" id="prt">Print / PDF</button></div>
 </div>
-<div class="cards" id="cards"></div>
-<section class="pn"><h2>Hours per person per day</h2><div class="sc" id="heat"></div></section>
-<section class="pn"><h2>Daily workload</h2><div class="lg" id="lg"></div><div class="chart" id="bars"></div></section>
-<section class="pn"><h2>Team comparison</h2><div class="sc" id="team"></div></section>
-<section class="pn"><h2 id="ct">Where the time goes</h2><div id="catb"></div></section>
-<section class="pn"><h2>Entries</h2>
-  <div class="bar"><div style="flex:3"><input id="q" placeholder="Search notes, category, sub-category…"></div><div style="flex:0 0 140px"><button id="csv" style="width:100%">Download CSV</button></div></div>
-  <div class="sc" id="log"></div></section>
-
+<p id="err" role="alert" hidden></p>
+<div class="filters">
+  <label>Period<select id="per"><option value="week">This week</option><option value="lweek">Last week</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="month">This month</option><option value="lmonth">Last month</option><option value="year">This year</option><option value="all">All time</option><option value="cus">Choose dates…</option></select></label>
+  <label class="cus" hidden>From<input type="date" id="from"></label>
+  <label class="cus" hidden>To<input type="date" id="to"></label>
+  <label>Person<select id="who"><option value="">Whole team</option></select></label>
+  <label>Category<select id="cat"><option value="">All categories</option></select></label>
+</div>
+<div class="tabs" role="tablist"><button role="tab" data-v="dash">Dashboard</button><button role="tab" data-v="rep">Work report</button><button role="tab" data-v="log">All entries</button></div>
+<div id="load" class="load">Loading timesheets…</div>
+<div id="dash" hidden></div>
+<div id="rep" class="rp" hidden></div>
+<div id="log" class="log" hidden><div class="pn"><div class="tools"><input id="q" type="search" placeholder="Search notes, category or person" aria-label="Search entries"><span class="note" id="cnt"></span></div><div class="sc" id="rows"></div></div></div>
+</main>
+<div id="tip" hidden></div>
 <script>
-const URL_=(window.AAB_TIMESHEET_CONFIG||{}).SCRIPT_URL,$=id=>document.getElementById(id);
-const COL=['#c9772f','#6f9b7d','#d9b44a','#7a8fb5','#b5617a','#8c7ab5'];
-let ALL=[],PEOPLE=[],TODAY='',SHOWN=[];
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const h1=m=>(m/60).toFixed(1),hm=m=>Math.floor(m/60)+'h '+Math.round(m%60)+'m';
-const U=s=>new Date(s+'T00:00:00Z'),addDays=(s,n)=>{const d=U(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-const dow=s=>U(s).getUTCDay(),diff=(a,b)=>Math.round((U(b)-U(a))/864e5);
-const lbl=s=>U(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'UTC'});
-const monday=s=>addDays(s,-((dow(s)+6)%7));
-function jsonp(p){return new Promise((res,rej)=>{const cb='cb'+Date.now(),s=document.createElement('script'),t=setTimeout(()=>rej(new Error('Timed out')),30000);
-  window[cb]=d=>{clearTimeout(t);delete window[cb];s.remove();res(d)};s.onerror=()=>{clearTimeout(t);rej(new Error('Network error'))};
-  s.src=URL_+'?'+new URLSearchParams({...p,callback:cb});document.head.appendChild(s)})}
+const API=(window.AAB_TIMESHEET_CONFIG||{}).SCRIPT_URL,$=i=>document.getElementById(i);
+// fixed colour per person, never by rank
+const COL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+let ALL=[],NAMES=[],TODAY='',view='dash',SHOWN=[],R={};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?h+'h'+(r?' '+r+'m':''):r+'m'},h1=m=>(m/60).toFixed(1);
+const D=s=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const dow=s=>D(s).getUTCDay(),diff=(a,b)=>Math.round((D(b)-D(a))/864e5),wknd=s=>dow(s)%6===0,mon=s=>add(s,-((dow(s)+6)%7));
+const fd=(s,o)=>D(s).toLocaleDateString('en-GB',{timeZone:'UTC',...(o||{day:'numeric',month:'short'})});
+const sum=a=>a.reduce((t,r)=>t+r.m,0),pct=(a,b)=>{const v=b?a/b*100:0;return v>0&&v<1?'&lt;1':Math.round(v)},pl=(n,w)=>n+' '+(n===1?w:w==='entry'?'entries':w+'s');
+const by=(a,f)=>{const g=new Map;a.forEach(r=>{const k=f(r);g.has(k)?g.get(k).push(r):g.set(k,[r])});return[...g].sort((x,y)=>sum(y[1])-sum(x[1]))};
+const col=n=>COL[NAMES.indexOf(n)]||'#8a8596';
+// Sheets may send "2:30 PM" or "Sat Dec 30 1899 14:30:00 GMT…": both become minutes of the day
+const mins=t=>{const x=/(\d{1,2}):(\d\d)(?::\d\d)?\s*([AP]M)?/i.exec(t);return x?(x[3]?x[1]%12+(/p/i.test(x[3])?12:0):+x[1])*60+ +x[2]:null};
+const clock=m=>{if(m==null)return'?';m%=1440;const h=Math.floor(m/60);return(h+11)%12+1+':'+('0'+m%60).slice(-2)+(h<12?' AM':' PM')};
+const span=r=>clock(r.a)+' – '+clock(r.b);
+const isOther=r=>/^others?$/i.test(r.s.trim()),words=s=>(s.match(/\p{L}[\p{L}\p{M}'’]*/gu)||[]).length,thin=r=>words(r.x)<3;
 
-function range(){const p=$('per').value,t=TODAY;
-  if(p==='week'){const s=monday(t);return[s,addDays(s,6)]}
+function jsonp(p){return new Promise((ok,no)=>{
+  const cb='cb'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');
+  const end=()=>{clearTimeout(t);s.remove();window[cb]=()=>{}},t=setTimeout(()=>{end();no(new Error('the sheet took too long to answer'))},45000);
+  window[cb]=d=>{end();ok(d)};s.onerror=()=>{end();no(new Error('no connection to the sheet'))};
+  s.src=API+'?'+new URLSearchParams({...p,callback:cb});document.head.appendChild(s)})}
+
+function range(){
+  const p=$('per').value,t=TODAY,first=ALL.reduce((a,r)=>r.d<a?r.d:a,t),y=+t.slice(0,4),m=+t.slice(5,7);
+  if(p==='week')return[mon(t),t];
+  if(p==='lweek')return[add(mon(t),-7),add(mon(t),-1)];
   if(p==='month')return[t.slice(0,8)+'01',t];
-  if(p==='7')return[addDays(t,-6),t];if(p==='30')return[addDays(t,-29),t];
-  if(p==='last'){const y=+t.slice(0,4),m=+t.slice(5,7);return[new Date(Date.UTC(y,m-2,1)).toISOString().slice(0,10),new Date(Date.UTC(y,m-1,0)).toISOString().slice(0,10)]}
-  if(p==='all')return[ALL.reduce((a,r)=>r.d<a?r.d:a,t),t];
-  return[$('from').value||t,$('to').value||t]}
+  if(p==='lmonth')return[iso(new Date(Date.UTC(y,m-2,1))),iso(new Date(Date.UTC(y,m-1,0)))];
+  if(p==='year')return[y+'-01-01',t];
+  if(p==='all')return[first,t];
+  if(p==='cus'){const a=$('from').value||t,b=$('to').value||t;return a<=b?[a,b]:[b,a]}
+  return[add(t,1-p),t]}
 
-function render(){
-  const [s,e]=range(),P=$('who').value,C=$('cat').value;
-  const base=ALL.filter(r=>r.d>=s&&r.d<=e&&(!P||r.n===P)&&(!C||r.c===C));
-  const wk=diff(s,e)+1>45,key=d=>wk?monday(d):d,bk=[];
-  for(let d=key(s);d<=e;d=addDays(d,wk?7:1))bk.push(d);
-  const people=P?[P]:[...PEOPLE,...new Set(base.map(r=>r.n))].filter((n,i,a)=>a.indexOf(n)===i);
-  const mat={};people.forEach(p=>mat[p]={});base.forEach(r=>{const k=key(r.d);mat[r.n][k]=(mat[r.n][k]||0)+r.m});
-  const tot=base.reduce((a,r)=>a+r.m,0),days=new Set(base.map(r=>r.n+r.d)).size;
-  const cc={};base.forEach(r=>cc[r.c]=(cc[r.c]||0)+r.m);const top=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
-  $('cards').innerHTML=[[hm(tot),'Total hours'],[base.length,'Entries'],[days,'Active person-days'],[days?hm(tot/days):'–','Avg per active day'],[top?esc(top[0]):'–','Top category']]
-    .map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="l">${c[1]}</div></div>`).join('');
-  // heatmap
-  const mx=Math.max(1,...people.flatMap(p=>bk.map(k=>mat[p][k]||0))),we=k=>!wk&&[0,6].includes(dow(k));
-  $('heat').innerHTML='<table class="hm"><tr><th></th>'+bk.map(k=>`<th class="${we(k)?'we':''}" title="${k}">${wk?lbl(k):+k.slice(8)}<small>${wk?'wk':'SMTWTFS'[dow(k)]}</small></th>`).join('')+'<th>Total</th></tr>'+
-    people.map(p=>`<tr><td>${esc(p)}</td>`+bk.map(k=>{const v=mat[p][k]||0;return`<td title="${esc(p)} · ${k}: ${h1(v)}h" style="${v?`background:rgba(201,119,47,${.15+v/mx*.75})`:''}">${v?h1(v):''}</td>`}).join('')+`<td>${h1(Object.values(mat[p]).reduce((a,b)=>a+b,0))}</td></tr>`).join('')+'</table>';
-  // stacked bars
-  const bt=bk.map(k=>people.reduce((a,p)=>a+(mat[p][k]||0),0)),mt=Math.max(1,...bt);
-  $('lg').innerHTML=people.map((p,j)=>`<span><b style="background:${COL[j%6]}"></b>${esc(p)}</span>`).join('');
-  $('bars').innerHTML=bk.map((k,i)=>`<div class="bc" title="${k}: ${h1(bt[i])}h"><div class="st">${people.map((p,j)=>mat[p][k]?`<i title="${esc(p)}: ${h1(mat[p][k])}h" style="height:${mat[p][k]/mt*100}%;background:${COL[j%6]}"></i>`:'').join('')}</div><span>${wk?lbl(k):+k.slice(8)}</span></div>`).join('');
-  // team table
-  $('team').innerHTML='<table><tr><th>Person</th><th>Hours</th><th>Share</th><th>Active days</th><th>Avg / day</th><th>Weekday h</th><th>Weekend h</th><th>Last entry</th></tr>'+people.map(p=>{
-    const r=base.filter(x=>x.n===p),m=r.reduce((a,x)=>a+x.m,0),d=new Set(r.map(x=>x.d)).size,w=r.filter(x=>[0,6].includes(dow(x.d))).reduce((a,x)=>a+x.m,0);
-    const last=ALL.filter(x=>x.n===p).reduce((a,x)=>x.d>a?x.d:a,'');
-    return`<tr><td>${esc(p)}</td><td class="mono">${h1(m)}</td><td class="mono">${tot?Math.round(m/tot*100):0}%</td><td class="mono">${d}</td><td class="mono">${d?h1(m/d):'–'}</td><td class="mono">${h1(m-w)}</td><td class="mono">${h1(w)}</td><td>${last?lbl(last)+' ('+diff(last,TODAY)+'d ago)':'–'}</td></tr>`}).join('')+'</table>';
-  // categories (sub-categories when one category is chosen)
-  const g={};base.forEach(r=>{const k=C?r.s:r.c;g[k]=(g[k]||0)+r.m});
-  const ge=Object.entries(g).sort((a,b)=>b[1]-a[1]),gm=ge.length?ge[0][1]:1;
-  $('ct').textContent=C?'Sub-categories in '+C:'Where the time goes';
-  $('catb').innerHTML=ge.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><u style="width:${v/gm*100}%"></u><span class="mono">${h1(v)}h</span></div>`).join('')||'<p class="l">No entries in this period.</p>';
-  // log
-  const q=$('q').value.toLowerCase();
-  SHOWN=base.filter(r=>!q||(r.x+r.c+r.s+r.n).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d));
-  $('log').innerHTML='<table><tr><th>Date</th><th>Person</th><th>Time</th><th>Hours</th><th>Category</th><th>Notes</th></tr>'+SHOWN.slice(0,200).map(r=>`<tr><td>${r.d}</td><td>${esc(r.n)}</td><td>${esc(r.f)} – ${esc(r.t)}</td><td class="mono">${h1(r.m)}</td><td>${esc(r.c)} / ${esc(r.s)}</td><td style="white-space:normal">${esc(r.x)}</td></tr>`).join('')+'</table>'+(SHOWN.length>200?`<p class="l">Showing latest 200 of ${SHOWN.length}. Use the CSV for everything.</p>`:'')}
+// problems that change how far the hours can be trusted
+function checks(rows){
+  const ov=[];let dbl=0;
+  by(rows,r=>r.n+'|'+r.d).forEach(([,l])=>{
+    l=l.filter(r=>r.a!=null).sort((x,y)=>x.a-y.a||y.b-x.b);let top=null;
+    l.forEach(r=>{if(top&&r.a<top.b){const o=Math.min(r.b,top.b)-r.a;dbl+=o;ov.push([top,r,o])}if(!top||r.b>top.b)top=r})});
+  return{ov,dbl,long:rows.filter(r=>r.m>=480),other:rows.filter(isOther),thin:rows.filter(thin)}}
 
-$('csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const t=['Date,Person,From,To,Minutes,Category,Sub_Category,Notes',...SHOWN.map(r=>[r.d,r.n,r.f,r.t,r.m,r.c,r.s,r.x].map(q).join(','))].join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='timesheet.csv';a.click()};
-['who','cat','from','to','q'].forEach(i=>$(i).oninput=render);
-$('per').onchange=()=>{document.querySelectorAll('.cus').forEach(x=>x.classList.toggle('hide',$('per').value!=='cus'));render()};
+function compute(){
+  const[s,e]=range(),P=$('who').value,C=$('cat').value,ok=r=>(!P||r.n===P)&&(!C||r.c===C);
+  const rows=ALL.filter(r=>r.d>=s&&r.d<=e&&ok(r)),len=diff(s,e)+1,ps=add(s,-len),first=ALL.reduce((a,r)=>r.d<a?r.d:a,TODAY);
+  const prev=first<=ps&&$('per').value!=='all'?sum(ALL.filter(r=>r.d>=ps&&r.d<s&&ok(r))):null;
+  R={s,e,P,C,rows,len,prev,tot:sum(rows),people:P?[P]:NAMES,k:checks(rows)}}
 
-(async function(){
-  const er=m=>{$('err').textContent=m;$('err').classList.remove('hide')};
-  if(!URL_||/PASTE_/.test(URL_))return er('Apps Script URL is not set. Edit AAB_timesheet_config.js.');
-  try{const r=await jsonp({action:'data'});if(!r.ok)throw new Error(r.error||'Load failed');
-    ALL=r.rows;TODAY=r.today;PEOPLE=r.people;
-    const names=[...new Set([...PEOPLE,...ALL.map(x=>x.n)])],cats=[...new Set(ALL.map(x=>x.c))].sort();
-    $('who').innerHTML+=names.map(n=>`<option>${esc(n)}</option>`).join('');
-    $('cat').innerHTML+=cats.map(c=>`<option>${esc(c)}</option>`).join('');
-    $('from').value=$('to').value=TODAY;render()
-  }catch(e){er('Could not load timesheet data: '+e.message+'. If you just edited Code.gs, deploy a new version of the web app.')}
-})();
-</script></main></body></html>
+function lead(){
+  const{rows,tot,P,C,people,k}=R;if(!rows.length)return'';
+  const cats=by(rows,r=>C?r.s:r.c),t=cats[0],who=P||'The team';
+  let x=`<b>${esc(who)}</b> logged <b>${hm(tot)}</b>${C?' on '+esc(C):''}. Most time went to <b>${esc(t[0])}</b> (${hm(sum(t[1]))}, ${pct(sum(t[1]),tot)}%)`;
+  if(cats[1])x+=`, then ${esc(cats[1][0])} (${hm(sum(cats[1][1]))})`;x+='.';
+  if(!P){const b=by(rows,r=>r.n)[0];if(people.length>1)x+=` ${esc(b[0])} logged the most hours (${pct(sum(b[1]),tot)}%).`}
+  return x}
+
+function dash(){
+  const{s,e,rows,P,C,tot,people,k,len,prev}=R;
+  if(!rows.length)return'<div class="pn load">No timesheet entries for this selection. Try a longer period.</div>';
+  const days=new Set(rows.map(r=>r.n+r.d)).size,we=sum(rows.filter(r=>wknd(r.d))),ot=sum(k.other);
+  let h=`<p class="lead">${lead()}</p><dl class="kpis">`+[
+    ['Total hours',hm(tot),prev==null?pl(rows.length,'entry'):prev===tot?'same as the previous '+pl(len,'day'):prev?`${tot>=prev?'▲':'▼'} ${hm(Math.abs(tot-prev))} vs previous ${pl(len,'day')}`:'nothing in the previous '+pl(len,'day')],
+    ['Average on a working day',hm(tot/days),'per person, on days with entries'],
+    ['Weekend work',pct(we,tot)+'%',hm(we)+' on Saturdays and Sundays'],
+    ['Logged as “Others”',pct(ot,tot)+'%',hm(ot)+' without a clear work type']
+  ].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}<small>${x[2]}</small></dd></div>`).join('')+'</dl>';
+  // people
+  h+='<div class="people">'+people.map(p=>{
+    const r=rows.filter(x=>x.n===p),m=sum(r),d=new Set(r.map(x=>x.d)).size,last=ALL.reduce((a,x)=>x.n===p&&x.d>a?x.d:a,''),g=last?diff(last,TODAY):0;
+    return`<button class="man" data-p="${esc(p)}" style="--c:${col(p)}"><span class="nm"><i class="dot"></i>${esc(p)}</span><span class="hr">${hm(m)} ${P?'':`<small>${pct(m,tot)}% of team</small>`}</span>
+      <span class="st">${d?`Worked on ${d} of ${pl(len,'day')}, about ${hm(m/d)} a day`:'No entries in this period'}</span>`+
+      by(r,x=>x.c+' / '+x.s).slice(0,P?6:3).map(([n,l])=>{const x=l[0];return`<span class="tp"><span>${esc(isOther(x)||x.c===x.s?x.c+(isOther(x)&&x.c!=='Others'?' (others)':''):x.s)}</span><span class="n">${hm(sum(l))}</span></span>`}).join('')+
+      `<span class="ls">${last?'Last entry '+(g<=0?'today':g===1?'yesterday':fd(last)+', '+g+' days ago'):'Never logged'}</span></button>`}).join('')+'</div>';
+  // buckets
+  const mode=len<=14?'d':len<=120?'w':'m',key=mode==='d'?x=>x:mode==='w'?mon:x=>x.slice(0,8)+'01';
+  const next=k=>mode==='d'?add(k,1):mode==='w'?add(k,7):iso(new Date(Date.UTC(+k.slice(0,4),+k.slice(5,7),1))),lab=k=>mode==='m'?fd(k,{month:'short',year:'2-digit'}):fd(k);
+  const bk=[];for(let x=key(s);x<=e;x=next(x))bk.push(x);
+  // heat map: days while they fit, otherwise the same buckets
+  const hd=len<=62,hk=[];if(hd)for(let x=s;x<=e;x=add(x,1))hk.push(x);else hk.push(...bk);
+  const hf=hd?x=>x:key,cell={};rows.forEach(r=>{const q=r.n+'|'+hf(r.d);cell[q]=(cell[q]||0)+r.m});const mx=Math.max(...Object.values(cell),1);
+  const RAMP=['#cce3fd','#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'];
+  h+=`<section class="pn"><h2>Hours per person, ${hd?'day by day':mode==='w'?'week by week':'month by month'}</h2><p class="note">Darker means more hours. Empty boxes have no entry.${hd?' Saturdays and Sundays are in red.':''}</p><div class="sc"><table class="hm"><thead><tr><th></th>`+
+    hk.map(x=>hd?`<th class="${wknd(x)?'we':''}"><small>${'SMTWTFS'[dow(x)]}</small>${+x.slice(8)}</th>`:`<th>${lab(x)}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+
+    people.map(p=>`<tr><th scope="row">${esc(p)}</th>`+hk.map(x=>{const v=cell[p+'|'+x];if(!v)return'<td></td>';const i=Math.min(6,Math.floor(v/mx*7));
+      const l=rows.filter(r=>r.n===p&&hf(r.d)===x),t=`${p}, ${hd?fd(x,{weekday:'short',day:'numeric',month:'short'}):lab(x)}: ${hm(v)}\n`+by(l,r=>r.c+' / '+r.s).slice(0,4).map(([n,q])=>`${hm(sum(q))}  ${n}`).join('\n');
+      return`<td data-t="${esc(t)}" style="background:${RAMP[i]};color:${i>3?'#fff':'#191919'}">${h1(v)}</td>`}).join('')+`<td>${hm(sum(rows.filter(r=>r.n===p)))}</td></tr>`).join('')+'</tbody></table></div></section>';
+  const lg=P?'':'<div class="lg">'+people.map(p=>`<span><i class="dot" style="--c:${col(p)}"></i>${esc(p)}</span>`).join('')+'</div>';
+  const seg=(l,f)=>people.map(p=>{const v=sum(l.filter(r=>r.n===p));return v?f(p,v):''}).join('');
+  const bt=bk.map(x=>rows.filter(r=>key(r.d)===x)),bm=Math.max(...bt.map(sum),1);
+  h+=`<div class="two"><section class="pn"><h2>Hours by ${{d:'day',w:'week',m:'month'}[mode]}</h2><p class="note">${mode==='w'?'Each week starts on the Monday shown. The first and last can be part weeks.':'Total hours on top of each column.'}</p>${lg}<div class="cols">`+
+    bt.map((l,i)=>{const v=sum(l);return`<div data-t="${esc(lab(bk[i])+': '+hm(v)+seg(l,(p,q)=>'\n'+p+'  '+hm(q)))}"><b>${v?Math.round(v/6)/10+'h':''}</b><span class="stk" style="height:${v/bm*195}px">${people.slice().reverse().map(p=>{const q=sum(l.filter(r=>r.n===p));return q?`<i style="--c:${col(p)};flex:${q} 0 0"></i>`:''}).join('')}</span></div>`}).join('')+
+    '</div><div class="xl">'+bk.map(x=>`<span>${lab(x)}</span>`).join('')+'</div></section>';
+  const cg=by(rows,r=>C?r.s:r.c),cm=sum(cg[0][1]);
+  h+=`<section class="pn"><h2>${C?'Inside '+esc(C):'Where the time went'}</h2><p class="note">${C?'<button class="link" data-c="">Back to all categories</button>':'Press a category to see the work inside it.'}</p>${lg}`+
+    cg.map(([n,l])=>{const v=sum(l),tag=C?'div':'button';return`<${tag} class="cr" ${C?'':`data-c="${esc(n)}"`} data-t="${esc(n+': '+hm(v)+' ('+pct(v,tot)+'%)'+seg(l,(p,q)=>'\n'+p+'  '+hm(q)))}"><span>${esc(n)}</span><span class="bar" style="width:${Math.max(v/cm*100,1)}%">${seg(l,(p,q)=>`<i style="--c:${col(p)};flex:${q} 0 0"></i>`)}</span><span class="n">${hm(v)}</span></${tag}>`}).join('')+'</section></div>';
+  // checks
+  const li=[],byDay=f=>(a,b)=>f(a).d<f(b).d?-1:1;k.long.sort(byDay(r=>r));k.ov.sort(byDay(o=>o[0]));
+  k.long.forEach(r=>li.push(`<li>${esc(r.n)}, ${fd(r.d)}: one entry of ${hm(r.m)} (${span(r)})<small>${esc(r.x)}</small></li>`));
+  k.ov.forEach(([a,b,o])=>li.push(`<li>${esc(a.n)}, ${fd(a.d)}: ${hm(o)} counted twice<small>${span(a)} ${esc(a.c)} / ${esc(a.s)}, and ${span(b)} ${esc(b.c)} / ${esc(b.s)}</small></li>`));
+  h+=`<section class="pn"><h2>Entries to check</h2><p class="note">These make the hours harder to trust. The totals above count every entry as it was submitted.</p><div class="sc"><table><thead><tr><th>Person</th><th class="n">Overlapping entries</th><th class="n">Single entries of 8h or more</th><th class="n">Hours under “Others”</th><th class="n">Notes under 3 words</th></tr></thead><tbody>`+
+    people.map(p=>{const f=a=>a.filter(r=>r.n===p),n=f(rows).length;return`<tr><td>${esc(p)}</td><td class="n">${k.ov.filter(o=>o[0].n===p).length}</td><td class="n">${f(k.long).length}</td><td class="n">${hm(sum(f(k.other)))}</td><td class="n">${f(k.thin).length} of ${n}</td></tr>`}).join('')+
+    `</tbody></table></div>${li.length?`<ul class="chk">${li.join('')}</ul>`:''}</section>`;
+  return h}
+
+function report(){
+  const{rows,people,tot,P}=R;
+  if(!rows.length)return'<div class="pn load">No timesheet entries for this selection. Try a longer period.</div>';
+  return`<p class="lead">${lead()}</p>`+people.map(p=>{
+    const r=rows.filter(x=>x.n===p),m=sum(r);
+    if(!r.length)return`<section class="pn" style="--c:${col(p)}"><h2><i class="dot"></i>${esc(p)}</h2><p class="note">No entries in this period.</p></section>`;
+    return`<section class="pn" style="--c:${col(p)}"><h2><i class="dot"></i>${esc(p)}: ${hm(m)}</h2><p class="note">${pl(r.length,'entry')} on ${pl(new Set(r.map(x=>x.d)).size,'day')}${P?'':`, ${pct(m,tot)}% of the team’s hours`}. Weekdays ${hm(sum(r.filter(x=>!wknd(x.d))))}, weekends ${hm(sum(r.filter(x=>wknd(x.d))))}.</p>
+    <table><thead><tr><th>Work</th><th class="n">Hours</th><th class="n">Share</th><th style="width:60%">What was done</th></tr></thead><tbody>`+
+    by(r,x=>x.c+'\u0001'+x.s).map(([,l])=>{
+      // same note written many times becomes one line
+      const g=by(l,x=>words(x.x)?x.x.trim().toLowerCase().replace(/\s+/g,' '):'').sort((a,b)=>a[1][0].d<b[1][0].d?-1:1);
+      return`<tr><td class="w">${esc(l[0].c)}${l[0].c.toLowerCase()===l[0].s.toLowerCase()?'':`<small>${esc(l[0].s)}</small>`}</td><td class="n"><b>${hm(sum(l))}</b></td><td class="n" data-l="of hours">${pct(sum(l),m)}%</td><td class="d"><ul>`+
+      g.map(([n,q])=>{const d=q.map(x=>x.d).sort();return`<li>${n?esc(q[0].x):'Only a date written as the note'} <span>${q.length>1?`${q.length} times, ${fd(d[0])} to ${fd(d[d.length-1])}`:fd(d[0])}, ${hm(sum(q))}</span></li>`}).join('')+'</ul></td></tr>'}).join('')+'</tbody></table></section>'}).join('')}
+
+function log(){
+  const q=$('q').value.trim().toLowerCase();
+  SHOWN=R.rows.filter(r=>!q||[r.x,r.c,r.s,r.n].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.d===b.d?(b.a||0)-(a.a||0):a.d<b.d?1:-1);
+  $('cnt').textContent=pl(SHOWN.length,'entry')+', '+hm(sum(SHOWN));
+  const L=SHOWN.slice(0,300);
+  $('rows').innerHTML=L.length?'<table><thead><tr><th>Date</th><th>Person</th><th>Time</th><th class="n">Worked</th><th>Work</th><th>Notes</th></tr></thead><tbody>'+L.map(r=>`<tr><td class="nw">${fd(r.d,{weekday:'short',day:'numeric',month:'short'})}</td><td class="nw">${esc(r.n)}</td><td class="nw">${span(r)}</td><td class="n">${hm(r.m)}</td><td>${esc(r.c)}${r.c===r.s?'':' / '+esc(r.s)}</td><td class="x">${esc(r.x)}</td></tr>`).join('')+'</tbody></table>'+(SHOWN.length>300?`<p class="note">Showing the latest 300 of ${SHOWN.length}. Download the CSV for all of them.</p>`:''):'<p class="load">No entries match.</p>'}
+
+function draw(){
+  if(!ALL.length)return;compute();
+  $('when').textContent=`${R.P||'Whole team'}${R.C?', '+R.C:''}: ${fd(R.s,{day:'numeric',month:'short',year:'numeric'})} to ${fd(R.e,{day:'numeric',month:'short',year:'numeric'})}`;
+  document.querySelectorAll('.cus').forEach(x=>x.hidden=$('per').value!=='cus');
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+  ['dash','rep','log'].forEach(v=>$(v).hidden=v!==view);
+  if(view==='dash')$('dash').innerHTML=dash();if(view==='rep')$('rep').innerHTML=report();log();
+  const h=new URLSearchParams({view,per:$('per').value});if(R.P)h.set('who',R.P);if(R.C)h.set('cat',R.C);if(h.get('per')==='cus'){h.set('from',$('from').value);h.set('to',$('to').value)}
+  try{history.replaceState(null,'','#'+h)}catch(e){}}
+
+function fail(m){$('err').textContent=m;$('err').hidden=false;$('load').hidden=true}
+async function load(first){
+  if(!API||/PASTE_/.test(API))return fail('The timesheet sheet is not connected. Check AAB_timesheet_config.js.');
+  $('ref').disabled=true;$('ref').textContent='Loading…';
+  try{
+    const r=await jsonp({action:'data'});if(!r||!r.ok)throw new Error(r&&r.error||'the sheet sent no data');
+    TODAY=r.today;
+    ALL=r.rows.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.d)).map(x=>{const a=mins(x.f);return{d:x.d,n:x.n.trim(),c:x.c.trim()||'No category',s:x.s.trim()||'No sub-category',x:x.x.trim(),m:x.m,a,b:a==null?null:a+x.m}});
+    NAMES=[...new Set([...r.people,...ALL.map(x=>x.n)])];
+    const put=(id,all,l)=>{const v=$(id).value;$(id).innerHTML=`<option value="">${all}</option>`+l.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(l.includes(v))$(id).value=v};
+    put('who','Whole team',NAMES);put('cat','All categories',[...new Set(ALL.map(x=>x.c))].sort());
+    if(first){const h=new URLSearchParams(location.hash.slice(1));$('from').value=h.get('from')||add(TODAY,-6);$('to').value=h.get('to')||TODAY;
+      ['per','who','cat'].forEach(i=>{const v=h.get(i);if(v&&[...$(i).options].some(o=>o.value===v))$(i).value=v});if(['dash','rep','log'].includes(h.get('view')))view=h.get('view')}
+    const lost=r.rows.length-ALL.length;$('err').hidden=!lost;if(lost)$('err').textContent=pl(lost,'row')+' in the Timesheet tab '+(lost===1?'has':'have')+' a date that cannot be read, so they are left out.';
+    $('load').hidden=true;if(!ALL.length)return fail('The Timesheet tab has no entries yet.');draw()
+  }catch(e){fail('Could not load the timesheets: '+e.message+'. Press Refresh to try again.')}
+  finally{$('ref').disabled=false;$('ref').textContent='Refresh'}}
+
+['per','who','cat','from','to'].forEach(i=>$(i).onchange=draw);$('q').oninput=log;
+document.querySelector('.tabs').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;draw()}};
+$('dash').onclick=e=>{const b=e.target.closest('[data-p],button[data-c]');if(!b)return;tip.hidden=true;
+  if('p'in b.dataset)$('who').value=$('who').value?'':b.dataset.p;else $('cat').value=b.dataset.c;draw()};
+$('ref').onclick=()=>load(false);$('prt').onclick=()=>print();
+$('csv').onclick=()=>{
+  const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const L=view==='log'?SHOWN:R.rows||[],t=['Date,Person,From,To,Minutes,Category,Sub_Category,Notes',...L.map(r=>[r.d,r.n,clock(r.a),clock(r.b),r.m,r.c,r.s,r.x].map(q).join(','))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=`AAB_timesheet_${R.s}_to_${R.e}.csv`;a.click()};
+// tooltip: mouse hover, tap and keyboard focus
+const tip=$('tip'),show=(t,x,y)=>{tip.textContent=t;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(x+14,innerWidth-w-8))+'px';tip.style.top=(y+18+h>innerHeight?Math.max(8,y-h-12):y+18)+'px'};
+document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('[data-t]');b?show(b.dataset.t,e.clientX,e.clientY):tip.hidden=true});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-t]');b?show(b.dataset.t,e.clientX,e.clientY):tip.hidden=true});
+document.addEventListener('focusin',e=>{if(e.target.dataset.t&&e.target.matches(':focus-visible')){const r=e.target.getBoundingClientRect();show(e.target.dataset.t,r.left+60,r.bottom-14)}});
+document.addEventListener('scroll',()=>tip.hidden=true,true);
+load(true);
+</script>
+<script src="https://alangudiaachibriyani.github.io/menu.js" defer></script>
+</body>
+</html>
