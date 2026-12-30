@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#25205c">
+<title>AAB Market Prices</title>
+<link rel="icon" href="https://alangudiaachibriyani.github.io/logo-small.png">
+<script src="AAB_prices_config.js"></script>
+<style>
+@font-face{font-family:"AAB Head";font-weight:800;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/catamaran-latin-800-normal.woff2") format("woff2")}
+@font-face{font-family:"AAB Text";font-weight:400;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/mukta-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"AAB Text";font-weight:600;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/mukta-latin-600-normal.woff2") format("woff2")}
+:root{color-scheme:light;--indigo:#25205c;--crimson:#b81d2e;--gold:#f2c200;--green:#14703c;--ink:#1b1a22;--mu:#625e70;--ln:#e9e5ef;--bg:#f4f1f6;--soft:#f6f3fa;--sh:0 1px 2px #25205c14,0 8px 24px #25205c12;--head:"AAB Head","Segoe UI",sans-serif;--text:"AAB Text","Nirmala UI","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--text)}
+main{max-width:1160px;margin:0 auto;padding:24px 24px 72px}
+h1{font:800 34px/1.1 var(--head);color:var(--indigo);letter-spacing:-.3px}
+h2{font:800 21px/1.25 var(--head);color:var(--indigo)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.top{display:flex;align-items:flex-end;gap:12px 16px;flex-wrap:wrap}.top>div:first-child{flex:1 1 300px}
+.note,.sub{color:var(--mu)}.note{font-size:14.5px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;background:#fff;color:var(--indigo);font-weight:600;border:1px solid #d6d0e2;white-space:nowrap}
+.btn:hover{background:var(--soft)}.btn.p{background:var(--indigo);color:#fff;border-color:var(--indigo)}.btn.p:hover{background:#38318a}.btn:disabled{opacity:.55;cursor:default}
+.btn.s{min-height:38px;padding:0 14px;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.link{color:var(--indigo);text-decoration:underline;font-weight:600;min-height:32px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #d9d3e4;margin:18px 0 20px;overflow-x:auto}
+.tabs button{flex:none;padding:10px 16px;font-weight:600;color:var(--mu);white-space:nowrap;border-bottom:3px solid transparent;outline-offset:-3px}
+.tabs button[aria-selected=true]{color:var(--indigo);border-color:var(--crimson)}
+.pn{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:20px;margin-bottom:20px}
+.ph{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}.ph h2{flex:1 1 auto}
+label{font-size:14px;font-weight:600;color:var(--mu)}
+.in{display:block;width:100%;height:46px;margin-top:3px;padding:0 12px;border:1px solid #cfc8dc;border-radius:10px;background:#fff;font-size:16px;font-weight:400;color:var(--ink)}
+.stat{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;margin-bottom:20px;background:#e6f3eb;color:#0f4e2b;font-weight:600}
+.stat.w{background:#fff3cc;color:#5a4300}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{font-size:14px;font-weight:600;color:var(--mu);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nm{font-weight:600}.nm small,.u{font-weight:400;color:var(--mu);font-size:14.5px}.nm small{display:block;line-height:1.35}
+.pr{font:800 19px/1.2 var(--head)}
+.up{color:var(--crimson)}.dn{color:var(--green)}.up,.dn{font-weight:600}
+.old{display:inline-block;padding:1px 8px;border-radius:8px;background:#fff3cc;color:#5a4300;font-size:13.5px;white-space:nowrap}
+.cat td{background:var(--soft);font-weight:600;color:var(--indigo);padding:8px 10px}
+tr[data-h]{cursor:pointer}tr[data-h]:hover td{background:#faf8fc}
+.tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}.tools>*{flex:1 1 200px;margin:0}
+.tools label{display:block}
+.mv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 28px}
+.mv button{display:flex;justify-content:space-between;gap:12px;align-items:baseline;width:100%;padding:9px 0;border-bottom:1px solid var(--ln)}
+.mv button:hover .nm{text-decoration:underline}.mv .n small{display:block;color:var(--mu);font-weight:400;font-size:14px}
+/* update */
+.day{display:flex;gap:8px;flex-wrap:wrap}.day button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #cfc8dc;background:#fff;font-weight:600}
+.day button[aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.row{display:grid;grid-template-columns:1fr 150px 150px 44px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}
+.row:last-child{border:0}
+.row .pi{position:relative}.row .pi input{width:100%;height:46px;padding:0 10px 0 28px;border:1px solid #cfc8dc;border-radius:10px;font-size:18px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.row .pi::before{content:"₹";position:absolute;left:11px;top:11px;color:var(--mu)}
+.row .pi input::placeholder{color:#8d879b;font-weight:400}
+.row.ch .pi input{border-color:var(--indigo);background:#f3f1ff}.row.bad .pi input{border-color:var(--crimson);background:#fdeff0}
+.row .df{font-size:14.5px;line-height:1.3;color:var(--mu)}
+.ed{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mu)}.ed:hover{background:var(--soft);color:var(--indigo)}
+.ed svg{width:18px;height:18px}
+.save{position:sticky;bottom:12px;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 20px;border-radius:16px;background:var(--indigo);color:#fff;box-shadow:0 10px 30px #14103266}
+.save span{flex:1;font-weight:600}.save .btn{background:var(--gold);border-color:var(--gold);color:#221c00}.save .btn:hover{background:#ffd83d}
+/* history */
+.kp{display:grid;grid-template-columns:repeat(5,1fr);margin:4px 0 16px}.kp div{padding:4px 16px}.kp div+div{border-left:1px solid var(--ln)}.kp div:first-child{padding-left:0}
+.kp dt{font-size:14.5px;color:var(--mu)}.kp dd{font:800 23px/1.25 var(--head)}.kp small{display:block;font:400 14px/1.35 var(--text);color:var(--mu)}
+#ch{position:relative}#ch svg{display:block;width:100%;height:280px;touch-action:pan-y}
+#ch text{font:400 13px var(--text);fill:var(--mu)}
+#tip{position:absolute;top:0;pointer-events:none;padding:7px 11px;border-radius:8px;background:var(--ink);color:#fff;font-size:14.5px;line-height:1.35;white-space:nowrap}
+.sc{overflow-x:auto}.sc.tall{max-height:560px;overflow:auto}.tall thead th{position:sticky;top:0;background:#fff}
+/* planner */
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.li{display:grid;grid-template-columns:1fr 96px 104px 110px 40px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+.li .in{margin:0;height:44px}.li.x{grid-template-columns:1fr 210px 40px}
+.li .rm{width:40px;height:44px;border-radius:10px;color:var(--mu);font-size:22px;line-height:1;text-align:center}.li .rm:hover{background:#fdeff0;color:var(--crimson)}
+.sum{position:sticky;top:16px}.sum .r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.sum .t{font-weight:600}.sum .q{margin-top:14px;padding:16px;border-radius:12px;background:var(--indigo);color:#fff}.sum .q b{display:block;font:800 32px/1.15 var(--head)}
+.warn{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff3cc;color:#5a4300;font-size:14.5px}
+.pls{display:flex;flex-wrap:wrap;gap:8px}
+/* login, dialogs, messages */
+.log{max-width:400px;margin:40px auto}.log h2{margin-bottom:4px}.log label{display:block;margin-top:14px}.log .btn{width:100%;text-align:center;margin-top:18px}
+dialog{margin:auto;width:min(460px,calc(100vw - 28px));border:0;border-radius:18px;padding:22px;color:var(--ink);box-shadow:0 30px 80px #14103280}dialog::backdrop{background:#141032a6}
+dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}dialog .w{grid-column:1/-1}dialog .acts{justify-content:flex-end;margin-top:6px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px;font-weight:400}.ck input{width:20px;height:20px;accent-color:var(--indigo)}
+.er{color:#8f1624;font-weight:600;font-size:15px}
+#msg{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:9;max-width:calc(100vw - 28px);padding:12px 20px;border-radius:12px;background:var(--green);color:#fff;font-weight:600;box-shadow:0 10px 30px #14103255}#msg.bad{background:#8f1624}
+.load{padding:64px 0;text-align:center;color:var(--mu)}
+@media(max-width:920px){.pl{grid-template-columns:1fr}.sum{position:static}}
+@media(max-width:640px){
+ main{padding:18px 14px 90px}h1{font-size:28px}.pn{padding:16px 14px}.tabs{margin:14px -14px 16px;padding:0 14px}.tabs button{padding:10px 12px}
+ .pt thead{display:none}.pt table,.pt tbody{display:block}.pt tr{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--ln)}.pt td{padding:0;border:0}.pt .sp{display:none}.pt td.dt{grid-column:1;grid-row:2;text-align:left;font-size:14.5px}.pt td.lc{grid-column:2;grid-row:2;font-size:14.5px}.pt tr.cat{display:block;padding:0}.pt tr.cat td{display:block;padding:8px 10px;border-radius:8px}
+ .row{grid-template-columns:1fr 128px 40px;gap:2px 10px}.row .df{grid-column:1;grid-row:2}.row .nm{grid-row:1}.row .pi{grid-column:2;grid-row:1/3}.row .ed{grid-column:3;grid-row:1/3}
+ .kp{grid-template-columns:1fr 1fr;gap:12px 0}.kp div{padding:0 12px 0 0;border:0!important}
+ .li{grid-template-columns:1fr 1fr 40px}.li .nm{grid-column:1/3}.li .rm{grid-column:3;grid-row:1}.li .amt{grid-column:1/-1;text-align:left}.li.x{grid-template-columns:1fr 110px 40px}.li.x .rm{grid-row:auto}
+ #ch svg{height:230px}}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:13px}main{padding:0}.tabs,.acts,.np,.save,#msg,.rm,.link{display:none!important}.pn{box-shadow:none;border:1px solid #d9d3e4;padding:12px;break-inside:avoid}.in{border:0;padding:0;height:auto;appearance:none;-webkit-appearance:none}.pl{grid-template-columns:1fr}.sum{position:static}.sum .q{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div><h1>Market Prices</h1><p class="sub" id="who">Alangudi Aachi Biriyani</p></div>
+<div class="acts" id="ta" hidden><button class="btn s" id="ref">Refresh</button><button class="btn s" id="out">Log out</button></div></div>
+<div id="app"><p class="load">Opening the price list…</p></div>
+</main>
+<div id="msg" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+const API=(window.AAB_PRICES_CONFIG||{}).SCRIPT_URL||'',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let token=store.get('aab_prices_login'),D=null,view='now',draft={},entry='',hx={id:'',per:'90'},filt={q:'',cat:''},mvDays=7,plan=blank(),busy=false;
+const SEED='Expense sheet',VIEWS=['now','upd','his','fix','cat'],PENCIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg>';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:Math.round(n*100)%100?2:0,maximumFractionDigits:2}),r0=n=>rs(Math.round(n));
+const dt=s=>new Date(s+'T00:00:00Z'),add=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},gap=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const fd=(s,o)=>dt(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',...(s.slice(0,4)!==D.today.slice(0,4)?{year:'numeric'}:{}),...o});
+const ago=s=>{const g=gap(s,D.today);return g===0?'today':g===1?'yesterday':fd(s)};
+const pc=(a,b)=>Math.round(Math.abs(b-a)/a*1000)/10+'%';
+const diff=(a,b)=>b===a?'<span class="u">No change</span>':`<span class="${b>a?'up':'dn'}">${b>a?'▲':'▼'} ${rs(Math.abs(Math.round((b-a)*100)/100))} (${pc(a,b)})</span>`;
+const canEdit=()=>D.me.role!=='View',isAdmin=()=>D.me.role==='Admin',OLD=30;
+const num=v=>{const n=parseFloat(String(v).replace(/[,₹\s]/g,''));return isFinite(n)?n:null};
+function blank(){return{id:'',name:'',guests:'',lines:[],extra:[{n:'Cooks and helpers',a:''},{n:'Transport',a:''}],days:26,share:0,profit:0}}
+
+let mt;function say(t,bad){const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,bad?8000:4000)}
+async function call(body){
+  if(!/^https:\/\/script\.google\.com\//.test(API))throw new Error('The price sheet is not connected. Check AAB_prices_config.js.');
+  let r;try{r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,token})})).json()}
+  catch(e){throw new Error('Could not reach the price sheet. Check the internet and try again.')}
+  if(!r.ok){if(r.login){token=null;store.set('aab_prices_login',null);login(r.error)}throw new Error(r.error)}
+  return r}
+async function send(body,btn){
+  if(busy)return false;busy=true;const t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Saving…'}
+  try{const r=await call(body);take(r);say(r.message);return true}
+  catch(e){say(e.message,true);if(btn){btn.disabled=false;btn.textContent=t}return false}finally{busy=false}}
+function take(r){
+  D=r;const m={};D.items.forEach(i=>{i.h=[];m[i.id]=i});D.log.forEach(([id,d,p,by])=>m[id]&&d<=D.today&&m[id].h.push({d,p,by}));
+  D.items.forEach(i=>{const h=i.h,n=h[h.length-1];i.now=n?n.p:null;i.on_=n?n.d:'';let k=h.length-1;while(k>=0&&h[k].p===i.now)k--;i.prev=k>=0?h[k].p:null;i.sure=n&&n.by!==SEED&&D.check&&D.check.d>n.d?D.check.d:i.on_});
+  D.map=m;D.act=D.items.filter(i=>i.on);D.cats=[...new Set(D.items.map(i=>i.cat))];
+  D.fixed.forEach(f=>{f.cur=f.hist.filter(x=>x.d<=D.today).pop()||null;f.next=f.hist.find(x=>x.d>D.today)||null});
+  if(!entry||entry<add(D.today,-1)||entry>D.today)entry=D.today}
+
+/* ---------- login ---------- */
+async function login(note){
+  D=null;$('#ta').hidden=true;$('#who').textContent='Alangudi Aachi Biriyani';
+  $('#app').innerHTML='<p class="load">Opening login…</p>';
+  try{const r=await call({action:'names'});
+    $('#app').innerHTML=`<form class="pn log"><h2>Log in</h2><p class="note">Use your timesheet PIN. This device stays logged in for 30 days.</p>
+    <label>Your name<select class="in" id="ln" required><option value="">Choose your name</option>${r.names.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label>
+    <label>4-digit PIN<input class="in" id="lp" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" autocomplete="off" required></label>
+    <p class="er" id="le" role="alert">${esc(note||'')}</p><button class="btn p">Log in</button></form>`;
+    $('.log').onsubmit=async e=>{e.preventDefault();const b=$('.log .btn');b.disabled=true;b.textContent='Checking…';
+      try{const r=await call({action:'login',name:$('#ln').value,pin:$('#lp').value});token=r.token;store.set('aab_prices_login',token);take(r);draw()}
+      catch(x){const l=$('#le');if(l){l.textContent=x.message;b.disabled=false;b.textContent='Log in';$('#lp').value='';$('#lp').focus()}}}
+  }catch(e){offline(e.message)}}
+function offline(t){$('#app').innerHTML=`<div class="pn load"><p class="er">${esc(t)}</p><br><button class="btn p" id="again">Try again</button></div>`;$('#again').onclick=start}
+
+/* ---------- frame ---------- */
+function draw(){
+  $('#ta').hidden=false;$('#who').textContent=D.me.name+', '+fd(D.today,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(view==='upd'&&!canEdit())view='now';
+  const T={now:'Prices today',upd:'Update prices',his:'Price history',fix:'Fixed costs',cat:'Catering planner'};
+  $('#app').innerHTML='<div class="tabs" role="tablist">'+VIEWS.filter(v=>v!=='upd'||canEdit()).map(v=>`<button role="tab" data-v="${v}" aria-selected="${v===view}">${T[v]}</button>`).join('')+'</div><div id="v"></div>';
+  $$('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+  const s=$('.tabs [aria-selected=true]');if(s.scrollIntoView)s.scrollIntoView({block:'nearest',inline:'nearest'});
+  ({now:vNow,upd:vUpd,his:vHis,fix:vFix,cat:vCat})[view]()}
+function go(v){view=v;try{history.replaceState(null,'','#'+v)}catch(e){}draw()}
+function openHis(id){hx.id=id;go('his');scrollTo(0,0)}
+
+/* ---------- prices today ---------- */
+function spark(i){
+  const from=add(D.today,-90),h=i.h.filter(x=>x.d>=from);const b=i.h.filter(x=>x.d<from).pop();if(b)h.unshift({d:from,p:b.p});
+  if(h.length<2)return'';const lo=Math.min(...h.map(x=>x.p)),hi=Math.max(...h.map(x=>x.p)),X=d=>gap(from,d)/90*108+2,Y=p=>hi===lo?14:25-(p-lo)/(hi-lo)*22;
+  let p='';h.forEach((x,k)=>p+=k?`H${X(x.d).toFixed(1)}V${Y(x.p).toFixed(1)}`:`M${X(x.d).toFixed(1)} ${Y(x.p).toFixed(1)}`);
+  return`<svg width="114" height="28" viewBox="0 0 114 28" aria-hidden="true"><path d="${p}H110" fill="none" stroke="#5b53a8" stroke-width="2"/><circle cx="110" cy="${Y(i.now)}" r="3" fill="#25205c"/></svg>`}
+function vNow(){
+  const c=D.check,g=c?gap(c.d,D.today):null,none=D.act.filter(i=>i.now==null);
+  $('#v').innerHTML=`<p class="stat ${g===0?'':'w'}">${c?g===0?`Today’s prices were checked by ${esc(c.by)} at ${clock(c.at)}.`:`Prices were last checked ${g===1?'yesterday':'on '+fd(c.d)} by ${esc(c.by)}.`:'Nobody has checked the prices in this portal yet. The prices below come from the expense sheet.'}</p>
+  <section class="pn"><div class="ph"><h2>What changed</h2><select class="in np" id="md" style="width:auto;margin:0" aria-label="Period">${[[1,'Since yesterday'],[7,'Last 7 days'],[30,'Last 30 days']].map(o=>`<option value="${o[0]}" ${o[0]===mvDays?'selected':''}>${o[1]}</option>`).join('')}</select></div><div id="mv"></div></section>
+  <section class="pn"><div class="ph"><h2>All prices</h2><button class="btn s" id="csv">Download CSV</button></div>
+  <div class="tools np"><input class="in" id="q" type="search" placeholder="Search an item" aria-label="Search an item" value="${esc(filt.q)}"><select class="in" id="fc" aria-label="Category"><option value="">All categories</option>${D.cats.map(x=>`<option ${x===filt.cat?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div class="pt" id="pt"></div>
+  ${none.length?`<p class="warn"><b>No price entered yet:</b> ${esc(none.map(i=>i.name).join(', '))}</p>`:''}</section>`;
+  moves();list();
+  $('#md').onchange=e=>{mvDays=+e.target.value;moves()};
+  $('#q').oninput=e=>{filt.q=e.target.value;list()};$('#fc').onchange=e=>{filt.cat=e.target.value;list()};$('#csv').onclick=csv}
+const clock=t=>{const m=/(\d\d):(\d\d)/.exec(t.slice(10))||[0,'0','00'];return(+m[1]+11)%12+1+':'+m[2]+(+m[1]<12?' AM':' PM')};
+function at(i,day){let r=null;i.h.forEach(x=>{if(x.d<=day)r=x});return r}
+function moves(){
+  const a=add(D.today,-mvDays),l=D.act.map(i=>({i,b:at(i,a)})).filter(x=>x.b&&x.i.now!==x.b.p).sort((x,y)=>Math.abs(y.i.now/y.b.p-1)-Math.abs(x.i.now/x.b.p-1));
+  $('#mv').innerHTML=l.length?'<div class="mv">'+l.map(({i,b})=>`<button data-h="${i.id}"><span class="nm">${esc(i.name)}</span><span class="n">${diff(b.p,i.now)}<small>${rs(b.p)} to ${rs(i.now)}</small></span></button>`).join('')+'</div>':'<p class="note">No price changed in this period.</p>';hook('#mv')}
+function hook(s){$$(s+' [data-h]').forEach(b=>b.onclick=()=>openHis(b.dataset.h))}
+function found(){const q=filt.q.trim().toLowerCase();return D.act.filter(i=>(!filt.cat||i.cat===filt.cat)&&(!q||(i.name+' '+i.ta).toLowerCase().includes(q)))}
+function list(){
+  const f=found().filter(i=>i.now!=null);
+  $('#pt').innerHTML=f.length?'<table><thead><tr><th>Item</th><th class="n">Price now</th><th class="n">Last change</th><th>90 days</th><th class="n">Price from</th></tr></thead><tbody>'+D.cats.map(c=>{const l=f.filter(i=>i.cat===c);return l.length?`<tr class="cat"><td colspan="5">${esc(c)}</td></tr>`+l.map(i=>`<tr data-h="${i.id}"><td class="nm"><button class="nm">${esc(i.name)}<small lang="ta">${esc(i.ta)}</small></button></td><td class="n"><span class="pr">${rs(i.now)}</span> <span class="u">/ ${esc(i.unit)}</span>${i.pq?`<br><span class="u">${rs(i.now/i.pq)} per ${esc(i.pu)}</span>`:''}</td><td class="n lc">${i.prev==null?'<span class="u">-</span>':diff(i.prev,i.now)}</td><td class="sp">${spark(i)}</td><td class="n dt">${gap(i.sure,D.today)>OLD?`<span class="old">Old: ${fd(i.on_)}</span>`:`<span class="u">${ago(i.on_)}</span>`}</td></tr>`).join(''):''}).join('')+'</tbody></table>':'<p class="note">No item matches.</p>';hook('#pt')}
+function csv(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""').replace(/^([=+@-])/,"'$1")+'"';
+  const t='\ufeff'+[['Category','Item','Unit','Price','Price from','Previous price'],...D.act.map(i=>[i.cat,i.name,i.unit,i.now,i.on_,i.prev])].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='AAB prices '+D.today+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+
+/* ---------- update prices ---------- */
+const base=i=>{const x=at(i,entry);return x?x.p:null};
+function changes(){return D.act.map(i=>{const v=draft[i.id];if(v==null||String(v).trim()==='')return null;const p=num(v),b=base(i);return{i,p,b,bad:p==null||p<=0||p>1e6,same:p===b&&at(i,entry).by!==SEED}}).filter(Boolean)}
+function vUpd(){
+  $('#v').innerHTML=`<section class="pn"><div class="ph"><h2>Prices for</h2><div class="day"><button data-d="${D.today}" aria-pressed="${entry===D.today}">Today, ${fd(D.today)}</button><button data-d="${add(D.today,-1)}" aria-pressed="${entry!==D.today}">Yesterday, ${fd(add(D.today,-1))}</button></div></div>
+  <p class="note">Type only the prices that changed. The grey number is the last price. If nothing changed, press the button below so everyone knows the prices were checked. An old price that is still correct can be typed again to confirm it.</p></section>
+  <div class="tools"><input class="in" id="uq" type="search" placeholder="Search an item" aria-label="Search an item"><button class="btn" id="ni" style="flex:0 0 auto;margin-top:3px">Add item</button></div>`+
+  D.cats.map(c=>{const l=D.act.filter(i=>i.cat===c);return l.length?`<section class="pn uc"><h2>${esc(c)}</h2>${l.map(i=>`<div class="row" data-i="${i.id}" data-s="${esc((i.name+' '+i.ta).toLowerCase())}"><span class="nm">${esc(i.name)} <small lang="ta">${esc(i.ta)}</small></span><span class="df"></span><span class="pi"><input inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-label="Price of ${esc(i.name)} per ${esc(i.unit)}" placeholder="${base(i)==null?'No price':base(i)}" value="${esc(draft[i.id]||'')}"></span><button class="ed" title="Edit item" aria-label="Edit ${esc(i.name)}">${PENCIL}</button></div>`).join('')}</section>`:''}).join('')+
+  (D.items.some(i=>!i.on)?`<section class="pn"><h2>Hidden items</h2><div class="pls" style="margin-top:8px">${D.items.filter(i=>!i.on).map(i=>`<button class="btn s" data-e="${i.id}">${esc(i.name)}</button>`).join('')}</div></section>`:'')+
+  '<div class="save"><span id="sc" role="status"></span><button class="btn" id="sv"></button></div>';
+  $$('.day button').forEach(b=>b.onclick=()=>{entry=b.dataset.d;vUpd()});
+  $('#uq').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('.row').forEach(r=>r.hidden=!r.dataset.s.includes(q));$$('.uc').forEach(s=>s.hidden=![...s.querySelectorAll('.row')].some(r=>!r.hidden))};
+  $('#ni').onclick=()=>itemForm();$$('[data-e]').forEach(b=>b.onclick=()=>itemForm(D.map[b.dataset.e]));
+  $$('.row').forEach(r=>{const i=D.map[r.dataset.i],n=r.querySelector('input');
+    n.oninput=()=>{draft[i.id]=n.value;mark(r);count()};
+    n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const l=$$('.row:not([hidden]) input').filter(x=>x.offsetParent);const k=l[l.indexOf(n)+1];k?k.focus():n.blur()}};
+    r.querySelector('.ed').onclick=()=>itemForm(i);mark(r)});
+  $('#sv').onclick=savePrices;count()}
+function mark(r){
+  const i=D.map[r.dataset.i],c=changes().find(x=>x.i===i),b=base(i),x=at(i,entry);
+  r.classList.toggle('ch',!!c&&!c.bad&&!c.same);r.classList.toggle('bad',!!c&&(c.bad||big(c)));
+  r.querySelector('.df').innerHTML=!c||c.same?`per ${esc(i.unit)}${x?', '+ago(x.d):''}`:c.bad?'<span class="up">Enter a number above 0</span>':b==null?'First price':diff(b,c.p)+(big(c)?'<br><b class="up">Big change, please check</b>':'')}
+const big=c=>c.b!=null&&c.p!=null&&(c.p>c.b*1.4||c.p<c.b*.6);
+function count(){const c=changes(),n=c.filter(x=>!x.same&&!x.bad).length;$('#sc').textContent=n?n+(n===1?' price to save':' prices to save'):'No price typed';$('#sv').textContent=n?'Save prices':'Save as checked'}
+async function savePrices(){
+  const c=changes();if(c.some(x=>x.bad)){say('Correct the prices marked in red first.',true);const b=$('.row.bad input');b&&b.focus();return}
+  const l=c.filter(x=>!x.same),b=l.filter(big);
+  if(b.length&&!confirm('Big change in price:\n\n'+b.map(x=>`${x.i.name}: ${rs(x.b)} to ${rs(x.p)}`).join('\n')+'\n\nAre these correct?'))return;
+  if(await send({action:'savePrices',date:entry,changes:l.map(x=>({id:x.i.id,price:x.p}))},$('#sv'))){draft={};draw();scrollTo(0,0)}}
+
+/* ---------- forms ---------- */
+function form(title,body,save,del){
+  const d=$('#dlg');d.innerHTML=`<h2>${title}</h2><form method="dialog">${body}<p class="er w" id="fe" role="alert"></p><div class="acts w"><button type="button" class="btn" id="fx">Cancel</button><button class="btn p" id="fs">Save</button></div></form>`;
+  $('#fx').onclick=()=>d.close();d.querySelector('form').onsubmit=async e=>{e.preventDefault();const g=k=>{const x=d.querySelector('[name='+k+']');return x.type==='checkbox'?x.checked:x.value.trim()};if(await send(save(g),$('#fs'))){d.close();draw()}else $('#fe').textContent=$('#msg').textContent};d.showModal()}
+function itemForm(i){
+  const n=i||{name:'',ta:'',cat:filt.cat||D.cats[0]||'Vegetables',unit:'kg',pq:'',pu:'',on:true};
+  form(i?'Edit item':'Add item',`<label class="w">Item name<input class="in" name="name" value="${esc(n.name)}" maxlength="60" required></label><label class="w">Tamil name (optional)<input class="in" name="ta" value="${esc(n.ta)}" maxlength="60"></label>
+  <label>Category<input class="in" name="cat" list="cl" value="${esc(n.cat)}" maxlength="40" required><datalist id="cl">${D.cats.map(c=>`<option>${esc(c)}</option>`).join('')}</datalist></label><label>Price is for one<input class="in" name="unit" list="ul" value="${esc(n.unit)}" maxlength="20" required><datalist id="ul">${['kg','litre','piece','bunch','packet','bag','box','tray','tin','can','cylinder'].map(c=>`<option>${c}</option>`).join('')}</datalist></label>
+  <label>One pack has (optional)<input class="in" name="pq" inputmode="decimal" placeholder="26" value="${esc(n.pq||'')}"></label><label>of<input class="in" name="pu" placeholder="kg" value="${esc(n.pu)}" maxlength="20"></label><label class="ck w"><input type="checkbox" name="on" ${n.on?'checked':''}> Show this item in the list</label>`,
+  g=>({action:'saveItem',item:{id:i?i.id:'',name:g('name'),ta:g('ta'),cat:g('cat'),unit:g('unit'),pq:g('pq'),pu:g('pu'),on:g('on')}}))}
+function fixForm(f){
+  const n=f||{name:'',every:'Month',on:true};
+  form(f?'Update '+esc(f.name):'Add fixed cost',`<label class="w">Name<input class="in" name="name" value="${esc(n.name)}" maxlength="60" required></label><label>Amount (₹)<input class="in" name="amount" inputmode="decimal" value="${f&&f.cur?f.cur.a:''}" required></label><label>Paid every<select class="in" name="every">${['Month','3 Months','6 Months','Year'].map(e=>`<option ${e===n.every?'selected':''}>${e}</option>`).join('')}</select></label>
+  <label class="w">New amount applies from<input class="in" type="date" name="from" value="${D.today}" required></label><label class="w">Note (optional)<input class="in" name="note" maxlength="200"></label><label class="ck w"><input type="checkbox" name="on" ${n.on?'checked':''}> We still pay this cost</label>`,
+  g=>({action:'saveFixed',fixed:{id:f?f.id:'',name:g('name'),amount:g('amount'),every:g('every'),from:g('from'),note:g('note'),on:g('on')}}))}
+
+/* ---------- history ---------- */
+function vHis(){
+  const L=D.items.filter(i=>i.h.length);if(!L.length)return $('#v').innerHTML='<p class="pn load">No prices yet.</p>';
+  if(!D.map[hx.id]||!D.map[hx.id].h.length)hx.id=(L.find(i=>i.name==='Mutton')||L[0]).id;
+  const i=D.map[hx.id],P=[['30','Last 30 days'],['90','Last 90 days'],['180','Last 6 months'],['365','Last 1 year'],['all','All']];
+  const first=L.reduce((a,x)=>x.h[0].d<a?x.h[0].d:a,D.today),s=hx.per==='all'?first:[add(D.today,-hx.per),first].sort()[1];
+  const h=i.h.filter(x=>x.d>=s),b=i.h.filter(x=>x.d<s).pop();if(b)h.unshift({d:s,p:b.p,by:b.by,c:1});
+  // each price holds until the next one, so the average is per day
+  let sum=0,days=0;h.forEach((x,k)=>{const n=gap(x.d,k+1<h.length?h[k+1].d:D.today)+(k+1<h.length?0:1);sum+=x.p*n;days+=n});
+  const ps=h.map(x=>x.p),lo=Math.min(...ps),hi=Math.max(...ps),dl=v=>fd(h.filter(x=>x.p===v).pop().d),u=' / '+esc(i.unit);
+  const mv=D.act.map(x=>({x,a:at(x,s)||x.h.find(y=>y.d>=s)})).filter(o=>o.a&&o.x.h[o.x.h.length-1].d>o.a.d).sort((p,q)=>(q.x.now/q.a.p)-(p.x.now/p.a.p));
+  $('#v').innerHTML=`<div class="tools"><label>Item<select class="in" id="hi">${D.cats.map(c=>{const l=L.filter(x=>x.cat===c);return l.length?`<optgroup label="${esc(c)}">${l.map(x=>`<option value="${x.id}" ${x===i?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label><label>Period<select class="in" id="hp">${P.map(p=>`<option value="${p[0]}" ${p[0]===hx.per?'selected':''}>${p[1]}</option>`).join('')}</select></label></div>
+  <section class="pn"><h2>${esc(i.name)} <span class="u" lang="ta">${esc(i.ta)}</span></h2>${h.length?`<dl class="kp"><div><dt>Price now</dt><dd>${rs(i.now)}<small>${u.slice(1)}, from ${ago(i.on_)}</small></dd></div><div><dt>Change in this period</dt><dd>${i.now===h[0].p?'None':`<span class="${i.now>h[0].p?'up':'dn'}">${i.now>h[0].p?'▲':'▼'} ${pc(h[0].p,i.now)}</span>`}<small>was ${rs(h[0].p)}</small></dd></div><div><dt>Average</dt><dd>${rs(Math.round(sum/days*100)/100)}<small>per ${esc(i.unit)}</small></dd></div><div><dt>Lowest</dt><dd>${rs(lo)}<small>${dl(lo)}</small></dd></div><div><dt>Highest</dt><dd>${rs(hi)}<small>${dl(hi)}</small></dd></div></dl><div id="ch"></div>`:'<p class="note">No price in this period. Choose a longer one.</p>'}</section>
+  <div class="pl" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><section class="pn"><h2>Every price of ${esc(i.name)}</h2><div class="sc tall"><table><thead><tr><th>Date</th><th class="n">Price</th><th class="n">Change</th><th>Updated by</th></tr></thead><tbody>${i.h.map((x,k)=>({x,o:i.h[k-1]})).filter(r=>r.x.d>=s).reverse().slice(0,60).map(({x,o})=>`<tr><td>${fd(x.d)}</td><td class="n"><b>${rs(x.p)}</b></td><td class="n">${o?diff(o.p,x.p):'<span class="u">-</span>'}</td><td>${esc(x.by)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">No entry in this period.</td></tr>'}</tbody></table></div></section>
+  <section class="pn"><h2>All items in this period</h2><p class="note">Biggest increase first. Press an item to open it.</p><div class="sc tall"><table><thead><tr><th>Item</th><th class="n">Before</th><th class="n">Now</th><th class="n">Change</th></tr></thead><tbody id="am">${mv.map(({x,a})=>`<tr data-h="${x.id}"><td><button class="nm">${esc(x.name)}</button></td><td class="n">${rs(a.p)}</td><td class="n">${rs(x.now)}</td><td class="n">${diff(a.p,x.now)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">Nothing to compare yet.</td></tr>'}</tbody></table></div></section></div>`;
+  $('#hi').onchange=e=>{hx.id=e.target.value;vHis()};$('#hp').onchange=e=>{hx.per=e.target.value;vHis()};hook('#am');if(h.length)chart(h,h[0].d)}
+function chart(h,s){
+  const el=$('#ch'),W=el.clientWidth||800,H=innerWidth<=640?230:280,l=58,r=16,t=14,b=28,span=Math.max(1,gap(s,D.today));
+  const ps=h.map(x=>x.p);let lo=Math.min(...ps),hi=Math.max(...ps);const pad=(hi-lo||hi*.2)*.15;lo=Math.max(0,lo-pad);hi+=pad;
+  const raw=(hi-lo)/4,m=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=raw);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  const X=d=>l+gap(s,d)/span*(W-l-r),Y=p=>t+(hi-p)/(hi-lo)*(H-t-b);
+  let g='';for(let v=lo;v<=hi+st/2;v+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e9e5ef"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${rs(Math.round(v*100)/100)}</text>`;
+  const n=Math.min(span,W<500?3:6);for(let k=0;k<=n;k++){const d=add(s,Math.round(span*k/n));g+=`<text x="${X(d)}" y="${H-6}" text-anchor="${k===0?'start':k===n?'end':'middle'}">${fd(d,{year:undefined})}</text>`}
+  let p='';h.forEach((x,k)=>p+=k?`H${X(x.d)}V${Y(x.p)}`:`M${X(x.d)} ${Y(x.p)}`);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price from ${fd(s)} to ${fd(D.today)}">${g}<path d="${p}H${X(D.today)}" fill="none" stroke="#25205c" stroke-width="2.5" stroke-linejoin="round"/>${h.length<45?h.filter(x=>!x.c).map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.p)}" r="3.5" fill="#25205c" stroke="#fff" stroke-width="1.5"/>`).join(''):''}<g id="hv" visibility="hidden"><line y1="${t}" y2="${H-b}" stroke="#b81d2e" stroke-dasharray="3 3"/><circle r="5" fill="#b81d2e" stroke="#fff" stroke-width="2"/></g></svg><div id="tip" hidden></div>`;
+  const v=el.querySelector('svg'),hv=$('#hv'),tip=$('#tip');
+  v.onpointermove=e=>{const x=(e.clientX-v.getBoundingClientRect().left),d=add(s,Math.max(0,Math.min(span,Math.round((x-l)/(W-l-r)*span))));let c=h[0];h.forEach(q=>{if(q.d<=d)c=q});
+    const cx=X(d);hv.setAttribute('visibility','visible');hv.children[0].setAttribute('x1',cx);hv.children[0].setAttribute('x2',cx);hv.children[1].setAttribute('cx',cx);hv.children[1].setAttribute('cy',Y(c.p));
+    tip.hidden=false;tip.innerHTML=`<b>${rs(c.p)}</b><br>${fd(d)}`;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,cx-tip.offsetWidth/2))+'px'};
+  v.onpointerleave=()=>{hv.setAttribute('visibility','hidden');tip.hidden=true}}
+
+/* ---------- fixed costs ---------- */
+const MON={'Month':1,'3 Months':3,'6 Months':6,'Year':12},monthly=()=>D.fixed.filter(f=>f.on&&f.cur).reduce((s,f)=>s+f.cur.a/(MON[f.every]||1),0);
+function vFix(){
+  const on=D.fixed.filter(f=>f.on),off=D.fixed.filter(f=>!f.on),H=D.fixed.flatMap(f=>f.hist.map((x,k)=>({f,x,o:f.hist[k-1]}))).sort((a,b)=>a.x.d<b.x.d?1:-1);
+  $('#v').innerHTML=`<section class="pn"><div class="ph"><h2>Fixed costs</h2>${isAdmin()?'<button class="btn p s" id="nf">Add fixed cost</button>':''}</div><p class="note">Rent and other amounts that stay the same every month. EB and other bills that change are not kept here.</p>
+  <div class="sc"><table><thead><tr><th>Cost</th><th class="n">Amount</th><th>Paid every</th><th>From</th><th></th></tr></thead><tbody>${on.map(f=>`<tr><td class="nm">${esc(f.name)}${f.next?`<small>${rs(f.next.a)} from ${fd(f.next.d)}</small>`:''}</td><td class="n"><span class="pr">${f.cur?rs(f.cur.a):'-'}</span></td><td>${esc(f.every)}</td><td>${f.cur?fd(f.cur.d):''}</td><td class="n">${isAdmin()?`<button class="btn s" data-f="${f.id}">Update</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="note">Nothing added yet.</td></tr>'}</tbody><tfoot><tr><td class="nm" style="border:0">Total for one month</td><td class="n" style="border:0"><span class="pr">${rs(monthly())}</span></td><td colspan="3" style="border:0"></td></tr></tfoot></table></div>
+  ${off.length&&isAdmin()?`<p class="note" style="margin-top:12px">Not paid now: ${off.map(f=>`<button class="link" data-f="${f.id}">${esc(f.name)}</button>`).join(', ')}</p>`:''}</section>
+  <section class="pn"><h2>History</h2><div class="sc"><table><thead><tr><th>From</th><th>Cost</th><th class="n">Amount</th><th class="n">Change</th><th>Updated by</th><th>Note</th></tr></thead><tbody>${H.map(({f,x,o})=>`<tr><td style="white-space:nowrap">${fd(x.d)}</td><td>${esc(f.name)}</td><td class="n"><b>${rs(x.a)}</b></td><td class="n">${o?diff(o.a,x.a):'<span class="u">-</span>'}</td><td>${esc(x.by)}</td><td class="note">${esc(x.note)}</td></tr>`).join('')}</tbody></table></div></section>`;
+  if($('#nf'))$('#nf').onclick=()=>fixForm();$$('[data-f]').forEach(b=>b.onclick=()=>fixForm(D.fixed.find(f=>f.id===b.dataset.f)))}
+
+/* ---------- catering planner ---------- */
+const lineP=l=>{const i=D.map[l.id];return!i||i.now==null?null:l.u==='b'&&i.pq?i.now/i.pq:i.now};
+function calc(){
+  let ing=0;const miss=[],old=[];plan.lines.forEach(l=>{const p=lineP(l),i=D.map[l.id],q=num(l.q)||0;if(p==null)miss.push(i?i.name:'Removed item');else{ing+=p*q;if(gap(i.sure,D.today)>OLD)old.push(i.name+' ('+fd(i.on_)+')')}});
+  const ex=plan.extra.reduce((s,x)=>s+(num(x.a)||0),0),day=monthly()/(num(plan.days)||26),fx=day*(num(plan.share)||0)/100,cost=ing+ex+fx,pf=cost*(num(plan.profit)||0)/100,g=num(plan.guests)||0;
+  return{ing,ex,day,fx,cost,pf,price:cost+pf,g,miss,old}}
+function vCat(){
+  $('#v').innerHTML=`${D.plans.length?`<section class="pn np"><h2>Saved plans</h2><p class="note" style="margin-bottom:10px">Open one to see its cost at the prices of today.</p><div class="pls">${D.plans.map(p=>`<button class="btn s" data-p="${p.id}">${esc(p.name)}${p.guests?', '+p.guests+' guests':''}</button>`).join('')}</div></section>`:''}
+  <div class="pl"><div><section class="pn"><div class="ph"><h2>${plan.id?'Edit plan':'New plan'}</h2></div><div class="two"><label>Order name<input class="in" id="pn" value="${esc(plan.name)}" maxlength="80" placeholder="Wedding lunch, Mr. Kumar"></label><label>Guests<input class="in" id="pg" inputmode="numeric" value="${esc(plan.guests)}" placeholder="100"></label></div></section>
+  <section class="pn"><h2>Ingredients</h2><div id="ls"></div><label class="np" style="display:block;margin-top:14px">Add an ingredient<select class="in" id="ai"><option value="">Choose an item</option>${D.cats.map(c=>{const l=D.act.filter(i=>i.cat===c);return l.length?`<optgroup label="${esc(c)}">${l.map(i=>`<option value="${i.id}">${esc(i.name)} (${i.now==null?'no price yet':rs(i.now)+' / '+esc(i.unit)})</option>`).join('')}</optgroup>`:''}).join('')}</select></label></section>
+  <section class="pn"><h2>Other costs</h2><div id="xs"></div><button class="link" id="ax">Add another cost</button></section></div>
+  <section class="pn sum"><h2>Cost and price</h2><div class="two" style="grid-template-columns:1fr 1fr;margin-top:10px"><label>Share of one day’s fixed costs (%)<input class="in" id="ps" inputmode="decimal" value="${esc(plan.share)}"></label><label>Profit added on cost (%)<input class="in" id="pp" inputmode="decimal" value="${esc(plan.profit)}"></label></div><label style="display:block;margin-top:10px">Working days in a month<input class="in" id="pd" inputmode="numeric" value="${esc(plan.days)}"></label><div id="tt" aria-live="polite"></div>
+  <div class="acts" style="margin-top:14px"><button class="btn p" id="sp">Save plan</button><button class="btn" id="pr">Print</button>${plan.id||plan.lines.length?'<button class="btn" id="np">New plan</button>':''}${plan.id?'<button class="link" id="dp">Delete this plan</button>':''}</div></section></div>`;
+  $$('[data-p]').forEach(b=>b.onclick=()=>{const p=D.plans.find(x=>x.id===b.dataset.p);plan={...blank(),...JSON.parse(JSON.stringify(p.data)),id:p.id,name:p.name,guests:p.guests||''};vCat()});
+  [['#pn','name'],['#pg','guests'],['#ps','share'],['#pp','profit'],['#pd','days']].forEach(([s,k])=>$(s).oninput=e=>{plan[k]=e.target.value;tot()});
+  $('#ai').onchange=e=>{if(!e.target.value)return;const i=D.map[e.target.value];plan.lines.push({id:i.id,q:'',u:i.pq?'b':'p'});e.target.value='';lines();const n=$$('#ls .li input').pop();n&&n.focus()};
+  $('#ax').onclick=()=>{plan.extra.push({n:'',a:''});extras()};
+  $('#sp').onclick=async e=>{if(!plan.name.trim()){say('Give the order a name first.',true);return $('#pn').focus()}
+    const{id,name,guests,...data}=plan,had=new Set(D.plans.map(p=>p.id));if(await send({action:'savePlan',plan:{id,name,guests,data}},e.target)){if(!id){const n=D.plans.find(p=>!had.has(p.id));plan.id=n?n.id:''}draw()}};
+  $('#pr').onclick=()=>print();if($('#np'))$('#np').onclick=()=>{plan=blank();vCat()};
+  if($('#dp'))$('#dp').onclick=async()=>{if(confirm('Delete the plan "'+plan.name+'"? This cannot be undone.')&&await send({action:'deletePlan',id:plan.id})){plan=blank();draw()}};
+  lines();extras()}
+function lines(){
+  $('#ls').innerHTML=plan.lines.map((l,k)=>{const i=D.map[l.id]||{name:'Removed item',unit:'',now:null},p=lineP(l);return`<div class="li" data-k="${k}"><span class="nm">${esc(i.name)}<small>${p==null?'<span class="old">No price yet</span>':rs(p)+' per '+esc(l.u==='b'&&i.pq?i.pu:i.unit)}</small></span><input class="in" inputmode="decimal" value="${esc(l.q)}" placeholder="Qty" aria-label="Quantity of ${esc(i.name)}">${i.pq?`<select class="in" aria-label="Unit"><option value="b" ${l.u==='b'?'selected':''}>${esc(i.pu)}</option><option value="p" ${l.u!=='b'?'selected':''}>${esc(i.unit)}</option></select>`:`<span class="u">${esc(i.unit)}</span>`}<span class="n amt"></span><button class="rm" aria-label="Remove ${esc(i.name)}">×</button></div>`}).join('')||'<p class="note" style="margin-top:6px">Choose the items below and type the quantity you need.</p>';
+  $$('#ls .li').forEach(r=>{const l=plan.lines[r.dataset.k];r.querySelector('input').oninput=e=>{l.q=e.target.value;tot()};const s=r.querySelector('select');if(s)s.onchange=()=>{l.u=s.value;lines()};r.querySelector('.rm').onclick=()=>{plan.lines.splice(r.dataset.k,1);lines()}});tot()}
+function extras(){
+  $('#xs').innerHTML=plan.extra.map((x,k)=>`<div class="li x" data-k="${k}"><input class="in" value="${esc(x.n)}" placeholder="Name" aria-label="Name of cost"><input class="in" inputmode="decimal" value="${esc(x.a)}" placeholder="₹" aria-label="Amount"><button class="rm" aria-label="Remove">×</button></div>`).join('');
+  $$('#xs .li').forEach(r=>{const x=plan.extra[r.dataset.k],n=r.querySelectorAll('input');n[0].oninput=e=>x.n=e.target.value;n[1].oninput=e=>{x.a=e.target.value;tot()};r.querySelector('.rm').onclick=()=>{plan.extra.splice(r.dataset.k,1);extras()}});tot()}
+function tot(){
+  const c=calc();$$('#ls .li').forEach(r=>{const l=plan.lines[r.dataset.k],p=lineP(l);r.querySelector('.amt').innerHTML=p==null?'-':'<b>'+rs(Math.round(p*(num(l.q)||0)*100)/100)+'</b>'});
+  const R=(a,b,t)=>`<div class="r ${t||''}"><span>${a}</span><span class="n">${b}</span></div>`;
+  $('#tt').innerHTML='<div style="height:10px"></div>'+R('Ingredients',r0(c.ing))+R('Other costs',r0(c.ex))+R(`Fixed costs<br><span class="u">one day is ${r0(c.day)}</span>`,r0(c.fx))+R('Total cost',r0(c.cost)+(c.g?`<br><span class="u">${rs(Math.round(c.cost/c.g*100)/100)} per guest</span>`:''),'t')+R('Profit',r0(c.pf))+
+  `<div class="q">Price to quote<b>${r0(c.price)}</b>${c.g?rs(Math.round(c.price/c.g*100)/100)+' per guest':'Enter guests to see the price per guest'}</div>`+(c.miss.length?`<p class="warn"><b>Not in the total, no price yet:</b> ${esc(c.miss.join(', '))}</p>`:'')+(c.old.length?`<p class="warn"><b>Old prices, check before you quote:</b> ${esc(c.old.join(', '))}</p>`:'')}
+
+/* ---------- start ---------- */
+async function start(){
+  const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;
+  if(!token)return login();$('#app').innerHTML='<p class="load">Opening the price list…</p>';
+  try{take(await call({action:'data'}));draw()}catch(e){if(token)offline(e.message)}}
+$('#ref').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Loading…';try{take(await call({action:'data'}));draw();say('Prices are up to date.')}catch(x){say(x.message,true)}b.disabled=false;b.textContent='Refresh'};
+$('#out').onclick=()=>{if(Object.values(draft).some(v=>String(v).trim())&&!confirm('Prices you typed are not saved. Log out?'))return;token=null;draft={};plan=blank();store.set('aab_prices_login',null);login()};
+addEventListener('beforeunload',e=>{if(D&&changes().some(c=>!c.same))e.preventDefault()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D&&view==='his'&&document.activeElement.tagName!=='SELECT')vHis()},200)});
+start();
+</script>
+<script src="https://alangudiaachibriyani.github.io/menu.js" defer></script>
+</body>
+</html>
