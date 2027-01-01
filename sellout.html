@@ -284,7 +284,7 @@ function defaults(H,n,fac){
  if(st.t==null)st.t=OPEN[st.s]-60;
  const P=Core.recentSame(H.filter(x=>x.pts),st.w,n);
  const early=st.S>0&&st.t<OPEN[st.s]-30,s=early?0:st.S??(st.t<=OPEN[st.s]-60?0:Math.round(Core.mean(P.length?P.map(x=>Core.cum(x,st.t)):[0])*fac));
- let k=st.K;if(k==null){const p=Core.predict(H,st.w,n,st.t,s,0,fac);k=Math.max(1,Math.round((st.t>=CLOSE[st.s]?p.T:p.at(CLOSE[st.s]))/8))}
+ const k=st.K??0;
  return [k*8,s,early];
 }
 function render(){
@@ -298,16 +298,16 @@ function render(){
  $('sp').textContent=KEY[dd]?KEY[dd].map(k=>KN[k]).join(', ')+': '+(isShut(dd)?'shop usually closed':fac===1?'no change applied':NAME[st.s]+' '+pc(fac)):DN[st.w]+', normal day';
  if(act!==$('k'))$('k').value=K/8;if(act!==$('s'))$('s').value=Math.round((early?st.S:S)/st.u*100)/100;if(act!==$('t'))$('t').value=pad(Math.floor(t/60)%24)+':'+pad(t%60);
  $('s').step=st.u===8?.5:1;$('sl').textContent='Sold so far ('+(st.u===8?'kg':'plates')+')';
- const note=(st.K==null?'Cooked shows the forecast until you type your own. ':'')+(st.S==null&&S>0?'Sold is the usual amount by '+tm(t)+'. Type the real one.':'');
+ const note=(st.S==null&&S>0?'Sold is the usual amount by '+tm(t)+'. Type the real one.':'');
  $('hint').textContent=early?'Now set Time now to when this much had sold. Until then it is not used.':(st.u===8?'= '+Math.round(S)+' regular plates. ':'= '+kg(S)+' kg. ')+note;
- const p=Core.predict(H,st.w,n,t,S,K,fac,st.K!=null),late=t>=c,C=late?p.T:p.at(c),f=p.T>S?(C-S)/(p.T-S):0,lo=S+(p.lo-S)*f,hi=S+(p.hi-S)*f,cn=late?'by the end':'by '+tm(c);
+ const p=Core.predict(H,st.w,n,t,S,K,fac,K>0),late=t>=c,C=late?p.T:p.at(c),f=p.T>S?(C-S)/(p.T-S):0,lo=S+(p.lo-S)*f,hi=S+(p.hi-S)*f,cn=late?'by the end':'by '+tm(c);
  const bad=!(K>0);
- if(bad){$('big').textContent='How many kg did you cook?';$('sub').textContent='Enter the kg cooked to see the sell-out time.'}
+ if(bad){$('big').textContent=(late?'':'About ')+kg(C)+' kg '+cn;$('sub').textContent='Demand forecast for '+DN[st.w]+' '+NAME[st.s].toLowerCase()+'. Enter the kg cooked to see when it sells out.'}
  else if(S>=K){$('big').textContent='Biryani is sold out';$('sub').textContent=C-S>=4?`With more stock, another ${kg(C-S)} kg could have sold ${cn}.`:''}
  else if(p.out&&(p.out<=c||late)){$('big').textContent='Sells out at '+tm(p.out);$('sub').textContent=C-K>=4?`Demand ${cn} is about ${kg(C)} kg. You may be short by ${kg(C-K)} kg.`:`About ${kg(Math.min(C,K))} kg will sell ${cn}.`}
  else{$('big').textContent=K-C<4?'Almost sold out '+cn:kg(K-C)+' kg left '+(late?'at the end':'at '+tm(c));$('sub').textContent=`About ${kg(C)} kg will sell ${cn}.`+(p.out?` It would sell out if you stay open till ${tm(p.out)}.`:'')}
  $('rng').textContent=(K>S&&p.outHi&&p.outHi<=c&&p.outHi!==p.out?`If sales run fast, it could finish by ${tm(p.outHi)}. `:'')+`Forecast at this time on the last ${p.n} ${NAME[st.s].toLowerCase()} sessions, it was off by ${kg(p.mae)} kg on average.`;
- pot(K,S,C);box(K,C,lo,hi,late?'by closing':'by '+tm(c));
+ pot(K||C,S,C);box(K,C,lo,hi,late?'by closing':'by '+tm(c));
  last={H,p,S,K,t,c,n,lo,hi};chart();
  const hs=[];const fin=late?t+60:c;for(let u=t;u<fin&&hs.length<8;){const e=Math.min((Math.floor(u/60)+1)*60,fin);hs.push([u,e,p.at(e)-p.at(u)]);u=e}
  const mx=Math.max(...hs.map(h=>h[2]),1);
