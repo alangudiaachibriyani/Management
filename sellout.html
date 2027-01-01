@@ -274,15 +274,18 @@ const now=new Date(),biz=new Date(now-3*36e5),pad=x=>String(x).padStart(2,'0');
 const today=Core.dnum(`${biz.getFullYear()}-${pad(biz.getMonth()+1)}-${pad(biz.getDate())}`);
 const st={n:null,w:biz.getDay(),s:'D',t:null,K:null,S:null,u:8};
 {let m=now.getHours()*60+now.getMinutes();if(m<180)m+=1440;
- if(m>=OPEN.L&&m<CLOSE.L){st.s='L';st.t=m}else if(m>=OPEN.D&&m<1440)st.t=m;else if(m>=1440)st.w=(st.w+1)%7,st.s='L';else if(m<OPEN.L)st.s='L';
+ if(m>=OPEN.L&&m<CLOSE.L){st.s='L'}else if(m>=OPEN.D&&m<1440);else if(m>=1440)st.w=(st.w+1)%7,st.s='L';else if(m<OPEN.L)st.s='L';
  if(st.w===1){st.w=2;st.s='L';st.t=null}}
 const refDay=()=>st.n??today+((st.w-(new Date(today*864e5)).getUTCDay()+7)%7);
 function rebuild(){const m=new Map();for(const k in extra)m.set(k,{d:k.slice(0,10),s:k.slice(10),b:extra[k]});const lg=new Map(baseLog.map(l=>[l[0]+l[1],l]));for(const k in extraLog)lg.set(k,extraLog[k]);R=Core.combine([...m.values()],[...lg.values()]);FX={};for(const s of 'LD'){const a=R.filter(x=>x.s===s);for(const k in KN)FX[k+s]=Core.effect(a,KEY,k)}render();year();fxt()}
-function defaults(H,n){
- if(st.t==null)st.t=OPEN[st.s]+60;
+// Until the time is changed, the page shows the plan for the day: an hour before opening, nothing sold yet.
+function live(){const d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<180)m+=1440;return refDay()===today&&(st.s==='L'?m>=690&&m<1050:m>=1110)?r5(m):null}
+function defaults(H,n,fac){
+ if(st.t==null)st.t=OPEN[st.s]-60;
  const P=Core.recentSame(H.filter(x=>x.pts),st.w,n);
- const fc=facOf(iso(n),st.s),k=st.K??Math.round(Core.prior(H,st.w,n)*fc/8),s=st.S??Math.round(Core.mean(P.length?P.map(x=>Core.cum(x,st.t)):[0])*fc);
- return [k*8,s];
+ const early=st.S>0&&st.t<OPEN[st.s]-30,s=early?0:st.S??(st.t<=OPEN[st.s]-60?0:Math.round(Core.mean(P.length?P.map(x=>Core.cum(x,st.t)):[0])*fac));
+ let k=st.K;if(k==null){const p=Core.predict(H,st.w,n,st.t,s,0,fac);k=Math.max(1,Math.round((st.t>=CLOSE[st.s]?p.T:p.at(CLOSE[st.s]))/8))}
+ return [k*8,s,early];
 }
 function render(){
  if(!R.length)return;
@@ -290,19 +293,19 @@ function render(){
  $('days').innerHTML=have.map(w=>`<button type="button" data-w="${w}" aria-pressed="${w===st.w}">${DN[w]}</button>`).join('');
  for(const b of $('ses').children)b.setAttribute('aria-pressed',b.dataset.s===st.s);
  for(const b of $('unit').children)b.setAttribute('aria-pressed',+b.dataset.u===st.u);
- const all=R.filter(x=>x.s===st.s),H=all.filter(x=>!skip(x)),n=refDay(),dd=iso(n),fac=facOf(dd,st.s),[K,S]=defaults(H,n),t=st.t,c=CLOSE[st.s];
+ const all=R.filter(x=>x.s===st.s),H=all.filter(x=>!skip(x)),n=refDay(),dd=iso(n),fac=facOf(dd,st.s),[K,S,early]=defaults(H,n,fac),t=st.t,c=CLOSE[st.s];
  const act=document.activeElement;if(act!==$('d'))$('d').value=dd;
  $('sp').textContent=KEY[dd]?KEY[dd].map(k=>KN[k]).join(', ')+': '+(isShut(dd)?'shop usually closed':fac===1?'no change applied':NAME[st.s]+' '+pc(fac)):DN[st.w]+', normal day';
- if(act!==$('k'))$('k').value=K/8;if(act!==$('s'))$('s').value=Math.round(S/st.u*100)/100;if(act!==$('t'))$('t').value=pad(Math.floor(t/60)%24)+':'+pad(t%60);
+ if(act!==$('k'))$('k').value=K/8;if(act!==$('s'))$('s').value=Math.round((early?st.S:S)/st.u*100)/100;if(act!==$('t'))$('t').value=pad(Math.floor(t/60)%24)+':'+pad(t%60);
  $('s').step=st.u===8?.5:1;$('sl').textContent='Sold so far ('+(st.u===8?'kg':'plates')+')';
- const sample=st.K==null||st.S==null;
- $('hint').textContent=(st.u===8?'= '+Math.round(S)+' regular plates. ':'= '+kg(S)+' kg. ')+(sample?'Numbers you have not changed come from the last 2 '+DN[st.w]+'s. Type your own.':'');
+ const note=(st.K==null?'Cooked shows the forecast until you type your own. ':'')+(st.S==null&&S>0?'Sold is the usual amount by '+tm(t)+'. Type the real one.':'');
+ $('hint').textContent=early?'Now set Time now to when this much had sold. Until then it is not used.':(st.u===8?'= '+Math.round(S)+' regular plates. ':'= '+kg(S)+' kg. ')+note;
  const p=Core.predict(H,st.w,n,t,S,K,fac,st.K!=null),late=t>=c,C=late?p.T:p.at(c),f=p.T>S?(C-S)/(p.T-S):0,lo=S+(p.lo-S)*f,hi=S+(p.hi-S)*f,cn=late?'by the end':'by '+tm(c);
  const bad=!(K>0);
  if(bad){$('big').textContent='How many kg did you cook?';$('sub').textContent='Enter the kg cooked to see the sell-out time.'}
  else if(S>=K){$('big').textContent='Biryani is sold out';$('sub').textContent=C-S>=4?`With more stock, another ${kg(C-S)} kg could have sold ${cn}.`:''}
  else if(p.out&&(p.out<=c||late)){$('big').textContent='Sells out at '+tm(p.out);$('sub').textContent=C-K>=4?`Demand ${cn} is about ${kg(C)} kg. You may be short by ${kg(C-K)} kg.`:`About ${kg(Math.min(C,K))} kg will sell ${cn}.`}
- else{$('big').textContent=K-C<4?'Almost sold out '+cn:kg(K-C)+' kg left '+(late?'at the end':'at '+tm(c));$('sub').textContent=`About ${kg(C)} kg will sell in total.`+(p.out?` It would sell out if you stay open till ${tm(p.out)}.`:'')}
+ else{$('big').textContent=K-C<4?'Almost sold out '+cn:kg(K-C)+' kg left '+(late?'at the end':'at '+tm(c));$('sub').textContent=`About ${kg(C)} kg will sell ${cn}.`+(p.out?` It would sell out if you stay open till ${tm(p.out)}.`:'')}
  $('rng').textContent=(K>S&&p.outHi&&p.outHi<=c&&p.outHi!==p.out?`If sales run fast, it could finish by ${tm(p.outHi)}. `:'')+`Forecast at this time on the last ${p.n} ${NAME[st.s].toLowerCase()} sessions, it was off by ${kg(p.mae)} kg on average.`;
  pot(K,S,C);box(K,C,lo,hi,late?'by closing':'by '+tm(c));
  last={H,p,S,K,t,c,n,lo,hi};chart();
@@ -369,16 +372,16 @@ function heat(all,have){
  const mx=Math.max(...rows.flatMap(r=>r[1]));$('ph').textContent=NAME[st.s]+': how much sells each hour';
  $('heat').innerHTML=`<thead><tr><th class="name">Day</th>${hrs.map((h,i)=>`<th>${clock(h*60)}${i===5?'+':''}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+rows.map(r=>`<tr class="${r[0]===st.w?'on':''}"><th class="name" scope="row">${DN[r[0]]}</th>${r[1].map(v=>`<td style="background:color-mix(in srgb,var(--heat) ${Math.round(v/mx*85)}%,var(--bg))">${(v/8).toFixed(1)}</td>`).join('')}<td class="t">${kg(r[2])}</td></tr>`).join('')+'</tbody>';
 }
-$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.w=+b.dataset.w;st.n=null;st.K=st.S=null;render()}});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.w=+b.dataset.w;st.n=null;st.t=st.K=st.S=null;render()}});
 $('ses').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.s!==st.s){st.s=b.dataset.s;st.t=st.K=st.S=null;render()}});
 $('unit').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.u=+b.dataset.u;render()}});
 $('k').addEventListener('input',e=>{st.K=e.target.value===''?0:Math.max(0,+e.target.value);render()});
-$('s').addEventListener('input',e=>{st.S=Math.max(0,+e.target.value||0)*st.u;render()});
+$('s').addEventListener('input',e=>{const m=live();if(m!=null&&st.t===OPEN[st.s]-60)st.t=m;st.S=Math.max(0,+e.target.value||0)*st.u;render()});
 $('t').addEventListener('input',e=>{const m=e.target.value.match(/(\d+):(\d+)/);if(!m)return;let v=+m[1]*60+ +m[2];if(v<180)v+=1440;const s=v<1050?'L':'D';if(s!==st.s){st.s=s;st.K=st.S=null}st.t=v;render()});
 for(const i of ['k','s','t'])$(i).addEventListener('blur',()=>render());
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('prev').addEventListener('change',e=>{const k=e.target.dataset.k;off=off.filter(x=>x!==k);on=on.filter(x=>x!==k);if(e.target.checked){if(fest(k.slice(0,10)))on.push(k)}else off.push(k);ls.set('off',off);ls.set('on',on);render()});
-const go=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d))return;st.n=Core.dnum(d);st.w=Core.dow(d);st.K=st.S=null;if(!R.some(x=>x.w===st.w)){$('sp').textContent='The shop is closed on Mondays, so there is no data for that day.';st.n=null;return}render()};
+const go=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d))return;st.n=Core.dnum(d);st.w=Core.dow(d);st.t=st.K=st.S=null;if(!R.some(x=>x.w===st.w)){$('sp').textContent='The shop is closed on Mondays, so there is no data for that day.';st.n=null;return}render()};
 $('d').addEventListener('change',e=>go(e.target.value));
 $('yrs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){yv=+b.dataset.y;year()}});
 $('yr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;go(b.dataset.d);if(st.n)document.querySelector('header').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});else $('fxs').textContent=''});
