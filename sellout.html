@@ -223,11 +223,12 @@ const Core = (() => {
     const idx = Object.fromEntries(Object.entries(by).map(([w, a]) => [w, median(a)]));
     return Math.exp(mean(week.map(z => Math.log(z.tot) - idx[z.w])) + idx[x.w]);
   }
-  // all: every session of one kind; keys: special-day key per date; counts only days with that key alone
+  // all: every session of one kind; keys: special-day keys per date. A festival that falls on Amavasai or
+  // Krithigai counts for the festival, not for the fasting day; other overlaps are left out
   function effect(all, keys, key) {
-    const soft = ['lw', 'prehol'], own = soft.includes(key); // mild days may serve as the yardstick for other days
+    const soft = ['lw', 'prehol'], mild = ['am', 'kr', 'lw', 'prehol'], own = soft.includes(key); // mild days may serve as the yardstick for other days
     const N = all.filter(x => !keys[x.d] || (!own && keys[x.d].every(k => soft.includes(k)))), ev = [];
-    for (const y of all) if (keys[y.d]?.includes(key) && keys[y.d].length === 1) {
+    for (const y of all) if (keys[y.d]?.includes(key) && keys[y.d].every(k => k === key || (!mild.includes(key) && (k === 'am' || k === 'kr')))) {
       const e = expected(N, y);
       if (e) ev.push({ d: y.d, r: y.tot / e });
     }
