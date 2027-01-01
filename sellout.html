@@ -2,7 +2,6 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>AAB Sell-out Forecast</title>
-<script src="AAB_sellout_config.js"></script>
 <style>
 @font-face{font-family:"AAB Head";font-weight:800;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/catamaran-latin-800-normal.woff2") format("woff2")}
 @font-face{font-family:"AAB Text";font-weight:400;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/mukta-latin-400-normal.woff2") format("woff2")}
@@ -51,18 +50,17 @@ main .day{display:grid;grid-template-columns:28px 40px minmax(0,1fr);gap:8px;wid
 .fx input{height:44px;width:84px;font-size:16px;border-color:var(--line);text-align:center}.fx td{padding:4px}.fx th.name{font-weight:600;padding-block:6px}.fx small{display:block;font-weight:400;color:var(--mut)}
 .vh{position:absolute;width:1px;height:1px;opacity:0}
 #warn{background:var(--red);color:#fff;padding:10px 0;font-weight:600}
-#gate{min-height:calc(100vh - 52px);background:var(--field);color:var(--on);display:grid;place-items:center;padding:20px}#gate form{width:min(340px,100%)}#gate h1{margin-bottom:22px}#gate button{width:100%;margin-top:14px;min-height:50px;background:var(--on);color:var(--field)}#gate input,#gate select{font:inherit;font-size:22px;font-weight:600;width:100%;height:54px;padding:6px 14px;border:2px solid var(--on);border-radius:6px;background:var(--inp);color:var(--ink)}#gerr{min-height:26px;margin:12px 0 0;font-weight:600}
+
 [hidden]{display:none!important}.bar0{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 18px;font-size:15px}.bar0 button{min-height:36px;padding:4px 12px;font-size:14px}
 #tip{min-height:24px;font-weight:600;margin:4px 0 0}
 @media(max-width:860px){.top,.split{grid-template-columns:minmax(0,1fr);gap:26px}}
 @media(max-width:600px){.in{padding:0 16px}table{font-size:14px}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}}
 @media(max-width:420px){.ans{grid-template-columns:minmax(0,1fr)}#pot{max-width:290px;margin:auto;order:3}}
 </style></head><body>
-<div id="gate"><form id="gf"><h1>Sell-out Forecast</h1><p>Use the same PIN as your timesheet.</p><label for="who">Your name</label><select id="who" required><option value="">Loading names…</option></select><label for="pin" style="margin-top:14px">4-digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required><button type="submit" id="gb">Open</button><p id="gerr" role="alert"></p></form></div>
 <div id="warn" hidden><div class="in" id="warnt"></div></div>
-<div id="app" hidden><header><div class="in">
+<div id="app"><header><div class="in">
 <h1 style="margin-bottom:8px">When will the biryani sell out?</h1>
-<div class="bar0"><span id="fresh"></span><button type="button" id="ref">Refresh</button><button type="button" id="outb">Log out</button></div>
+<div class="bar0"><span id="fresh"></span><button type="button" id="ref">Refresh</button></div>
 <div class="top">
 <form id="f">
 <fieldset><legend>Day</legend><div class="seg" id="days"></div></fieldset>
@@ -86,8 +84,7 @@ main .day{display:grid;grid-template-columns:28px 40px minmax(0,1fr);gap:8px;wid
 <div><h2>Last 2 days used to compare</h2><p class="mut">Days like New Year and Christmas are left out automatically. If any other day was unusual, untick it and the same weekday before it is used instead.</p><div id="prev"></div></div></section>
 <section><h2>Special day calendar</h2><p class="mut">Tap a day to see its forecast at the top. Amavasai and Krithigai are worked out for Chennai. The shop is marked closed for Deepavali and Pongal. 2028 festival dates are our own working, not the government list; Ramzan and Bakrid can move by a day with the moon.</p><div class="seg" id="yrs"><button type="button" data-y="2027">2027</button><button type="button" data-y="2028">2028</button></div><div class="yr" id="yr"></div></section>
 <section><h2>How much special days change the sale</h2><p class="mut">How many % above or below the week before and after that day. Only this % comes from the past; the kg always comes from your recent weeks. With few past days, a smaller change is used. If you know better, type your own number. Clear it to go back to the automatic one.</p><div class="scroll"><table class="fx" id="fx" style="max-width:640px"></table></div><p id="fxs" class="mut" role="status"></p></section>
-<section class="split"><div id="addb"><h2>Add new data</h2><p>Download “Item Wise Report With Bill No.” from Petpooja after closing time and add it here. The Daily Sales sheet is read by itself, so you do not need to add it. Dates you have added before are not counted twice.</p>
-<label class="file" for="up">Choose Excel file<input class="vh" id="up" type="file" accept=".xlsx,.xls,.csv" multiple></label><p id="ups" role="status" style="margin-top:12px"></p></div>
+<section class="split"><div><h2>Where the numbers come from</h2><p>Kg cooked, demand and leftover come from the Daily Sales form. The hourly pattern comes from Petpooja bill times. No income, expense or salary is used here.</p><p id="ups" class="mut"></p></div>
 <div><h2>How it counts</h2><p>8 regular biryanis = 1 kg, 6 large 1000ml = 1 kg. Only biryani items count; a bucket is 5 or 7 plates. Swiggy Offer and Sw99 are left out, because most were billed around closing time and the real sale time is not known.</p><p>On days the biryani sold out, it uses the demand you wrote in the form instead of the bills. The kg you cooked today is also part of the forecast, because on past days it was very close to the demand.</p></div></section>
 </main></div>
 <script>
@@ -264,7 +261,7 @@ const clock=m=>{const h=Math.floor(m/60)%24,x=m%60;return (h%12||12)+(x?':'+Stri
 const tm=m=>clock(m)+(Math.floor(m/60)%24<12?' am':' pm');
 const r5=m=>Math.round(m/5)*5,ds=d=>+d.slice(8)+' '+MN[+d.slice(5,7)-1];
 const ls={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let base=[],baseLog=[],extraLog={},extra={},can=false,R=[],db=null,off=ls.get('off',[]),on=ls.get('on',[]),last=null,KEY={},DAYS=[],fx={},yv=null,FX={};
+let base=[],baseLog=[],extraLog={},extra={},R=[],db=null,off=ls.get('off',[]),on=ls.get('on',[]),last=null,KEY={},DAYS=[],fx=ls.get('fx',{}),yv=null,FX={};
 const KN={am:'Amavasai',kr:'Krithigai',newyear:'New Year',pongal:'Pongal',mattu:'Mattu Pongal',kaanum:'Kaanum Pongal',thaipoosam:'Thaipoosam',republic:'Republic Day',ramzan:'Ramzan',goodfri:'Good Friday',puthandu:'Tamil New Year',mayday:'May Day',bakrid:'Bakrid',indep:'Independence Day',vin:'Vinayagar Chaturthi',gandhi:'Gandhi Jayanthi',ayudha:'Ayudha Pooja',vijaya:'Vijayadasami',deep:'Deepavali',xmas:'Christmas',nye:'December 31',lw:'Long weekend',prehol:'Just before festival',posthol:'Just after festival',deepeve:'Day before Deepavali'};
 // the shop stays shut on these; the mild ones stay in the history used for later weeks
 const CLOSED=['deep','deepeve','pongal','mattu','kaanum'],MILD=['am','kr','lw','prehol'],isShut=d=>(KEY[d]||[]).some(k=>CLOSED.includes(k));
@@ -315,7 +312,7 @@ function render(){
  heat(all,have);
  const P=Core.recentSame(H,st.w,n),O=all.filter(x=>x.w===st.w&&x.n<n&&skip(x)&&x.n>=(P.length?Math.min(...P.map(y=>y.n)):0)).slice(-4),show=[...P,...O].sort((a,b)=>b.n-a.n);
  $('prev').innerHTML=show.map(x=>`<label class="pick"><input type="checkbox" id="p${x.d+x.s}" data-k="${x.d+x.s}" ${skip(x)?'':'checked'}><span><b>${ds(x.d)}</b>, ${DN[x.w]} ${NAME[x.s]}: ${kg(x.tot)} kg demand${x.made?`, cooked ${kg(x.made)}${x.out?', sold out':''}`:''}${KEY[x.d]?' ('+KEY[x.d].map(k=>KN[k]).join(', ')+')':''}</span></label>`).join('');
- const L=R[R.length-1],old=today-L.n>14;$('warn').hidden=!old;if(old)$('warnt').textContent=`Last data is from ${ds(L.d)}. Add a new report to keep the forecast accurate.`;
+ const L=R[R.length-1],old=today-L.n>14;$('warn').hidden=!old;if(old)$('warnt').textContent=`Last data is from ${ds(L.d)}. The forecast may be off until new data comes in.`;
  if(!$('ups').dataset.busy)$('ups').textContent=`Data now: ${ds(R[0].d)} ${R[0].d.slice(0,4)} to ${ds(L.d)} ${L.d.slice(0,4)}, ${R.length} sessions.`;
 }
 function year(){
@@ -325,7 +322,7 @@ function year(){
 }
 function fxt(){
  $('fx').innerHTML='<thead><tr><th class="name">Day</th><th>Lunch %</th><th>Dinner %</th></tr></thead><tbody>'+Object.keys(KN).filter(k=>!CLOSED.includes(k)).map(k=>{const e=FX[k+'L'],g=FX[k+'D'],n=Math.max(e.n,g.n);
-  return `<tr><th class="name" scope="row">${KN[k]}<small>${n?`${n} past day${n>1?'s':''}: lunch ${pc(e.seen)}, dinner ${pc(g.seen)}`:shut(k)?'No sale on that day in 2026 (closed)':'No past data'}</small></th>${['L','D'].map(s=>{const f=fxOf(k,s);return `<td><input type="number" ${can?'':'disabled'} step="5" min="-90" max="400" id="x${k+s}" data-k="${k+s}" aria-label="${KN[k]} ${NAME[s]} %" value="${Math.round((f.f-1)*100)}"></td>`}).join('')}</tr>`}).join('')+'</tbody>';
+  return `<tr><th class="name" scope="row">${KN[k]}<small>${n?`${n} past day${n>1?'s':''}: lunch ${pc(e.seen)}, dinner ${pc(g.seen)}`:shut(k)?'No sale on that day in 2026 (closed)':'No past data'}</small></th>${['L','D'].map(s=>{const f=fxOf(k,s);return `<td><input type="number" step="5" min="-90" max="400" id="x${k+s}" data-k="${k+s}" aria-label="${KN[k]} ${NAME[s]} %" value="${Math.round((f.f-1)*100)}"></td>`}).join('')}</tr>`}).join('')+'</tbody>';
 }
 // what the customers would buy by closing time, whatever the stock
 function box(K,C,lo,hi,till){
@@ -372,40 +369,6 @@ function heat(all,have){
  const mx=Math.max(...rows.flatMap(r=>r[1]));$('ph').textContent=NAME[st.s]+': how much sells each hour';
  $('heat').innerHTML=`<thead><tr><th class="name">Day</th>${hrs.map((h,i)=>`<th>${clock(h*60)}${i===5?'+':''}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+rows.map(r=>`<tr class="${r[0]===st.w?'on':''}"><th class="name" scope="row">${DN[r[0]]}</th>${r[1].map(v=>`<td style="background:color-mix(in srgb,var(--heat) ${Math.round(v/mx*85)}%,var(--bg))">${(v/8).toFixed(1)}</td>`).join('')}<td class="t">${kg(r[2])}</td></tr>`).join('')+'</tbody>';
 }
-// Petpooja report -> rows, same rules as the built-in history
-function parse(rows){
- const hi=rows.findIndex(r=>r&&r.some(c=>String(c).trim()==='Invoice No.'));if(hi<0)throw Error('head');
- const col=Object.fromEntries(rows[hi].map((c,i)=>[String(c).trim(),i])),out={};
- for(const k of ['Timestamp','Item Name','Qty.','Category'])if(!(k in col))throw Error('head');
- for(const r of rows.slice(hi+1)){
-  if(!r||r[col.Timestamp]==null||!r[col['Item Name']])continue;
-  let v=r[col.Timestamp],ms;if(typeof v==='number')ms=Math.round((v-25569)*86400)*1000;else{const m=String(v).match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d):?(\d\d)?/);if(!m)continue;ms=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))}
-  const nm=String(r[col['Item Name']]).toLowerCase(),cat=String(r[col.Category]||'').toLowerCase();
-  if(!(/bri|bir/.test(nm)||cat.includes('bucket')||nm==='mutton combo')||nm.includes('swiggy offer'))continue;
-  const q=+r[col['Qty.']]*(nm.includes('bucket')?(/7|family/.test(nm)?7:5):nm.startsWith('large')?8/6:1);if(!(q>0))continue;
-  const dn=Math.floor((ms-108e5)/864e5),min=(ms-dn*864e5)/6e4,key=new Date(dn*864e5).toISOString().slice(0,10)+(min<1050?'L':'D'),b=Math.floor(min/5);
-  (out[key]??={})[b]=(out[key][b]||0)+q;
- }
- const m0=now=>{const d=new Date(),x=new Date(d-3*36e5);return [x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()),(d-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/6e4]},[td,mn]=m0();
- delete out[td+'D'];if(mn<1050)delete out[td+'L'];
- return Object.fromEntries(Object.entries(out).map(([k,o])=>[k,Object.entries(o).flatMap(([b,q])=>[+b,Math.round(q*100)/100])]));
-}
-const script=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=n;document.head.append(e)});
-const API=(window.AAB_SELLOUT_CONFIG||{}).SCRIPT_URL;
-const ses={get:()=>{try{return sessionStorage.getItem('aab_sellout_login')}catch{return null}},set:v=>{try{v?sessionStorage.setItem('aab_sellout_login',v):sessionStorage.removeItem('aab_sellout_login')}catch{}}};
-let token=ses.get();
-async function call(b){let r;try{r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,token})})).json()}catch{throw new Error('The data could not be reached. Check the internet and try again.')}
- if(!r.ok){const e=new Error(r.error);e.login=r.login;throw e}return r}
-$('up').addEventListener('change',async e=>{
- const fs=[...e.target.files],m=$('ups');if(!fs.length)return;m.dataset.busy=1;m.textContent='Reading…';
- try{if(!window.XLSX)await script('xlsx.mini.min.js');
-  const got={};for(const f of fs){const wb=XLSX.read(await f.arrayBuffer());Object.assign(got,parse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null})))}
-  const n=Object.keys(got).length;if(!n)throw Error('empty');m.textContent='Saving…';
-  await call({action:'saveBills',bills:got});Object.assign(extra,got);rebuild();fresh();
-  m.textContent=`Added ${n} sessions for everyone. The forecast is updated.`;
- }catch(x){const t=String(x.message);m.textContent=t==='head'?'This is not the right report. Add the “Item Wise Report With Bill No.” file from Petpooja.':t==='empty'?'This file has no biryani bills from a finished session.':x.login?(gate(t),''):x instanceof Event?'Could not open the Excel reader. Check the internet and try again.':t}
- e.target.value='';
-});
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.w=+b.dataset.w;st.n=null;st.K=st.S=null;render()}});
 $('ses').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.s!==st.s){st.s=b.dataset.s;st.t=st.K=st.S=null;render()}});
 $('unit').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.u=+b.dataset.u;render()}});
@@ -420,7 +383,7 @@ $('d').addEventListener('change',e=>go(e.target.value));
 $('yrs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){yv=+b.dataset.y;year()}});
 $('yr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;go(b.dataset.d);if(st.n)document.querySelector('header').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});else $('fxs').textContent=''});
 $('fx').addEventListener('change',async e=>{const i=e.target,k=i.dataset.k;if(!k)return;const v=i.value.trim();if(v==='')delete fx[k];else fx[k]=Math.max(-90,Math.min(400,+v));render();year();i.value=Math.round((fxOf(k.slice(0,-1),k.slice(-1)).f-1)*100);
- let m='Saving…';$('fxs').textContent=m;try{await call({action:'saveEffects',fx});m='Saved for everyone.'}catch(x){m=x.message;if(x.login)gate(m)}$('fxs').textContent=m});
+ ls.set('fx',fx);const m='Saved on this device only.';$('fxs').textContent=m});
 $('chart').addEventListener('pointermove',e=>{sx=e.clientX-$('chart').getBoundingClientRect().left;chart()});
 $('chart').addEventListener('pointerleave',()=>{sx=null;chart()});
 const ro=new ResizeObserver(()=>chart());ro.observe($('chart'));
@@ -428,28 +391,16 @@ const DAYS_LIST=[["2025-11-06","kr"],["2025-11-19","am"],["2025-12-19","am"],["2
 for(const [d,k] of DAYS_LIST)(KEY[d]??=[]).push(k);
 function fresh(){
  const b=Object.keys(extra).sort().pop(),l=Object.keys(extraLog).sort().pop(),age=b?today-Core.dnum(b.slice(0,10)):99;
- $('fresh').textContent=`Daily Sales up to ${l?ds(l.slice(0,10)):'none'}. Petpooja up to ${b?ds(b.slice(0,10)):'none'}.`+(age>10&&can?' Add a new Petpooja report.':'');
+ $('fresh').textContent=`Daily Sales up to ${l?ds(l.slice(0,10)):'none'}. Petpooja up to ${b?ds(b.slice(0,10)):'none'}.`;
 }
-function gate(msg){token=null;ses.set(null);can=false;$('app').hidden=true;$('gate').hidden=false;$('gerr').textContent=msg||'';names()}
-async function names(){
- if($('who').options.length>1)return;
- try{const r=await call({action:'init'});$('who').replaceChildren(new Option('Select your name',''),...r.people.map(p=>new Option(p.name,p.id)));if(!r.people.length)$('gerr').textContent='Nobody has access yet. In the Employees sheet, set Sellout_Forecast to Yes.'}
- catch(x){$('who').replaceChildren(new Option('Names did not load',''));$('gerr').textContent=x.message+' Open the page again.'}
+async function load(){
+ const b=$('ref');b.disabled=true;b.textContent='Refreshing…';
+ try{const q=await fetch('sellout_data.json?t='+Date.now(),{cache:'no-store'});if(!q.ok)throw 0;const d=await q.json();
+  extra=d.bills;extraLog=Object.fromEntries(d.log.map(l=>[l[0]+l[1],l]));base=[1];rebuild();fresh();
+ }catch{const t='The data could not be loaded. Check the internet and press Refresh.';if(R.length)$('fresh').textContent=t;else $('big').textContent=t}
+ b.disabled=false;b.textContent='Refresh';
 }
-async function load(first){
- const busy=v=>{$('gb').disabled=$('ref').disabled=v;$('gb').textContent=v?'Opening…':'Open';$('ref').textContent=v?'Refreshing…':'Refresh'};busy(true);
- try{const r=await call({action:'data'});can=r.add;extra=r.bills;extraLog=r.log;fx=r.fx;base=[1];
-  $('addb').hidden=!can;$('gate').hidden=true;$('app').hidden=false;rebuild();fresh();
- }catch(x){if(first||x.login)gate(x.login||token?x.message:'');else $('fresh').textContent=x.message}
- busy(false);
-}
-$('gf').addEventListener('submit',async e=>{e.preventDefault();const b=$('gb');b.disabled=true;b.textContent='Checking…';$('gerr').textContent='';
- try{token=(await call({action:'login',id:$('who').value,pin:$('pin').value})).token;ses.set(token);$('pin').value='';await load(true)}
- catch(x){$('gerr').textContent=x.message;$('pin').value='';$('pin').focus();b.disabled=false;b.textContent='Open'}});
-$('ref').addEventListener('click',()=>load(false));
-$('outb').addEventListener('click',()=>{call({action:'logout'}).catch(()=>{});extra={};extraLog={};R=[];gate()});
-if(!/^https:\/\/script\.google\.com\//.test(API||'')){$('who').replaceChildren(new Option('Not connected yet',''));$('gb').disabled=true;$('gerr').textContent='This app is being set up. Its link is still missing in AAB_sellout_config.js.'}
-else if(token)load(true);else names();
+$('ref').addEventListener('click',load);load();
 }</script>
 <script src="https://alangudiaachibriyani.github.io/menu.js" defer></script>
 </body></html>
