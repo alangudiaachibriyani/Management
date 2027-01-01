@@ -278,12 +278,14 @@ const st={n:null,w:biz.getDay(),s:'D',t:null,K:null,S:null,u:8};
  if(st.w===1){st.w=2;st.s='L';st.t=null}}
 const refDay=()=>st.n??today+((st.w-(new Date(today*864e5)).getUTCDay()+7)%7);
 function rebuild(){const m=new Map();for(const k in extra)m.set(k,{d:k.slice(0,10),s:k.slice(10),b:extra[k]});const lg=new Map(baseLog.map(l=>[l[0]+l[1],l]));for(const k in extraLog)lg.set(k,extraLog[k]);R=Core.combine([...m.values()],[...lg.values()]);FX={};for(const s of 'LD'){const a=R.filter(x=>x.s===s);for(const k in KN)FX[k+s]=Core.effect(a,KEY,k)}render();year();fxt()}
-// Until the time is changed, the page shows the plan for the day: an hour before opening, nothing sold yet.
+// Until the time is changed, the page shows the plan for the day, with nothing sold yet:
+// lunch from 12:00 (Sunday 11:30), dinner from 6:00 pm.
+const START=()=>st.s==='D'?1080:st.w===0?690:720;
 function live(){const d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<180)m+=1440;return refDay()===today&&(st.s==='L'?m>=690&&m<1050:m>=1110)?r5(m):null}
 function defaults(H,n,fac){
- if(st.t==null)st.t=OPEN[st.s]-60;
+ if(st.t==null)st.t=START();
  const P=Core.recentSame(H.filter(x=>x.pts),st.w,n);
- const early=st.S>0&&st.t<OPEN[st.s]-30,s=early?0:st.S??(st.t<=OPEN[st.s]-60?0:Math.round(Core.mean(P.length?P.map(x=>Core.cum(x,st.t)):[0])*fac));
+ const early=st.S>0&&st.t<=START(),s=early?0:st.S??(st.t<=START()?0:Math.round(Core.mean(P.length?P.map(x=>Core.cum(x,st.t)):[0])*fac));
  const k=st.K??0;
  return [k*8,s,early];
 }
@@ -300,7 +302,7 @@ function render(){
  $('s').step=st.u===8?.5:1;$('sl').textContent='Sold so far ('+(st.u===8?'kg':'plates')+')';
  const note=(st.S==null&&S>0?'Sold is the usual amount by '+tm(t)+'. Type the real one.':'');
  $('hint').textContent=early?'Now set Time now to when this much had sold. Until then it is not used.':(st.u===8?'= '+Math.round(S)+' regular plates. ':'= '+kg(S)+' kg. ')+note;
- const p=Core.predict(H,st.w,n,t,S,K,fac,K>0),late=t>=c,C=late?p.T:p.at(c),f=p.T>S?(C-S)/(p.T-S):0,lo=S+(p.lo-S)*f,hi=S+(p.hi-S)*f,cn=late?'by the end':'by '+tm(c);
+ const p=Core.predict(H,st.w,n,t<=START()?OPEN[st.s]-60:t,S,K,fac,K>0),late=t>=c,C=late?p.T:p.at(c),f=p.T>S?(C-S)/(p.T-S):0,lo=S+(p.lo-S)*f,hi=S+(p.hi-S)*f,cn=late?'by the end':'by '+tm(c);
  const bad=!(K>0);
  if(bad){$('big').textContent=(late?'':'About ')+kg(C)+' kg '+cn;$('sub').textContent='Demand forecast for '+DN[st.w]+' '+NAME[st.s].toLowerCase()+'. Enter the kg cooked to see when it sells out.'}
  else if(S>=K){$('big').textContent='Biryani is sold out';$('sub').textContent=C-S>=4?`With more stock, another ${kg(C-S)} kg could have sold ${cn}.`:''}
@@ -376,7 +378,7 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('ses').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.s!==st.s){st.s=b.dataset.s;st.t=st.K=st.S=null;render()}});
 $('unit').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.u=+b.dataset.u;render()}});
 $('k').addEventListener('input',e=>{st.K=e.target.value===''?0:Math.max(0,+e.target.value);render()});
-$('s').addEventListener('input',e=>{const m=live();if(m!=null&&st.t===OPEN[st.s]-60)st.t=m;st.S=Math.max(0,+e.target.value||0)*st.u;render()});
+$('s').addEventListener('input',e=>{const m=live();if(m!=null&&st.t===START())st.t=m;st.S=Math.max(0,+e.target.value||0)*st.u;render()});
 $('t').addEventListener('input',e=>{const m=e.target.value.match(/(\d+):(\d+)/);if(!m)return;let v=+m[1]*60+ +m[2];if(v<180)v+=1440;const s=v<1050?'L':'D';if(s!==st.s){st.s=s;st.K=st.S=null}st.t=v;render()});
 for(const i of ['k','s','t'])$(i).addEventListener('blur',()=>render());
 $('f').addEventListener('submit',e=>e.preventDefault());
