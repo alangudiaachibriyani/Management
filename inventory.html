@@ -66,6 +66,9 @@ dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .askq{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;align-items:center;color:var(--ink)}
 .use{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px}.use div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}.use b.bad{color:#8f1624}
 .buy{display:grid;grid-template-columns:minmax(0,1fr) 120px 170px 44px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}.buy .in{margin:0}.rm{width:44px;height:44px;border-radius:10px;color:var(--mu);font-size:22px;text-align:center}
+.pick{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px 22px;align-items:end;padding:14px 0 16px;border-bottom:1px solid var(--ln)}.pick p{font-size:14px;font-weight:600;color:var(--mu);margin-bottom:3px}
+.seg{display:flex;background:#eeeaf4;border-radius:12px;padding:3px}.seg button{flex:1;min-height:44px;min-width:86px;border-radius:10px;font-weight:600;text-align:center;color:var(--mu)}.seg [aria-pressed=true]{background:var(--crimson);color:#fff}
+.dy{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--ln)}.dy:last-child{border:0}.dw{display:flex;flex-wrap:wrap;gap:0 14px;padding:2px 0}.dw span{min-width:150px}.dw small{color:var(--mu);font-size:14px}
 .cnt{display:grid;grid-template-columns:minmax(0,1fr) 260px 190px;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.cnt .pr2{display:flex;gap:8px}.cnt .pr2 label{flex:1}
 .up{color:var(--green);font-weight:600}.dn{color:var(--crimson);font-weight:600}
 .itm{display:grid;grid-template-columns:minmax(0,1fr) 150px 64px;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.itm .in{margin:0}
@@ -83,6 +86,7 @@ dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .bar{height:16px;border-radius:8px;background:#eeeaf4;overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:var(--green)}.rr.f .bar i{background:var(--crimson)}
 @media(max-width:640px){main{padding:18px 14px 90px}h1{font-size:28px}.pn{padding:16px 14px}.tabs{margin:14px -14px 16px;padding:0 14px}.tabs button{padding:10px 12px}
  .prod,.askq{grid-template-columns:minmax(0,1fr) 168px;gap:8px 10px}.st{grid-template-columns:42px 1fr 42px;gap:4px}
+ .pick{grid-template-columns:1fr 1fr;gap:12px}.pick label{grid-column:1/-1}.seg button{min-width:0}.dy{grid-template-columns:96px minmax(0,1fr)}.dw span{min-width:120px}
  .hero{padding:20px 18px}.hero .acts .btn{flex:1 1 auto;text-align:center}.rr{grid-template-columns:minmax(0,1fr) auto}.rr .bar{grid-column:1/-1;grid-row:2;height:12px}
  .line{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.line .q{grid-row:1/3;grid-column:2}.line .tag{justify-self:start}
  .buy{grid-template-columns:1fr 1fr 44px}.buy>:first-child{grid-column:1/3}.buy .rm{grid-column:3;grid-row:1}
@@ -106,7 +110,7 @@ let token=CFG.DEMO?null:store.get(),D=null,view='stock',busy=false,more=false,q=
 const VH={report:'report',production:'cook',purchase:'buy',count:'count',history:'hist',items:'items',stock:'stock'};view=VH[location.hash.slice(1)]||'stock';
 let rp='',cook=newCook(),buy=newBuy(),cnt=newCnt();
 function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function newCook(){return{req:rid(),date:'',qty:{},ask:{}}}
+function newCook(){return{req:rid(),date:'',meal:new Date().getHours()<15?'Lunch':'Dinner',use:'Shop',note:'',qty:{},ask:{}}}
 function newBuy(){return{req:rid(),date:'',lines:[{id:'',qty:'',pack:false}]}}
 function newCnt(){return{req:rid(),v:{}}}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -116,6 +120,7 @@ const nf=(n,d=2)=>Number(n).toLocaleString('en-IN',{maximumFractionDigits:d});
 const amt=(n,u)=>{const s=u==='kg'?'g':u==='litre'?'ml':'';return s&&n!==0&&Math.abs(n)<1?nf(n*1000,0)+' '+s:nf(n)+' '+u};
 const packs=i=>i.size?(x=>nf(x,1)+' '+i.pack+(x===1?'':i.pack==='box'?'es':'s'))(Math.round(i.stock/i.size*10)/10):'';
 const fd=s=>{if(!s)return'';const g=Math.round((new Date(D.today)-new Date(s))/864e5);return g===0?'Today':g===1?'Yesterday':new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',...(s.slice(0,4)!==D.today.slice(0,4)?{year:'numeric'}:{})})};
+const full=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}),wd=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short'});
 const back=n=>{const d=new Date(D.today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10)};
 const item=id=>D.items.find(i=>i.id===id),tracked=()=>D.items.filter(i=>i.track);
 const ST={out:'Finished',low:'Low',ok:'OK',new:'Not counted'},ORD={out:0,low:1,new:2,ok:3};
@@ -198,17 +203,22 @@ function usage(){const u={};D.products.forEach(p=>{const n=num(cook.qty[p.id]);i
 function vCook(){
   if(!cook.date)cook.date=D.today;
   const open=D.products.filter(p=>p.main||more||num(cook.qty[p.id])),rest=D.products.filter(p=>!p.main);
-  $('#v').innerHTML=`<section class="pn"><div class="ph"><h2>What was cooked?</h2>${days(cook.date,d=>cook.date=d)}</div><div id="pl">${open.map(prod).join('')}</div>
+  $('#v').innerHTML=`<section class="pn"><div class="ph"><div><h2>What was cooked?</h2><p class="note">${full(cook.date)}</p></div>${days(cook.date,d=>cook.date=d)}</div>
+  <div class="pick"><div><p>Cooked for</p><div class="seg">${['Lunch','Dinner'].map(x=>`<button data-k="meal" data-x="${x}" aria-pressed="${cook.meal===x}">${x}</button>`).join('')}</div></div><div><p>Goes to</p><div class="seg">${['Shop','Order'].map(x=>`<button data-k="use" data-x="${x}" aria-pressed="${cook.use===x}">${x}</button>`).join('')}</div></div>
+  <label>Note${cook.use==='Order'?' (which order?)':' (optional)'}<input class="in" id="nt" maxlength="120" placeholder="${cook.use==='Order'?'Customer name or order number':'Anything to remember'}" value="${esc(cook.note)}"></label></div>
+  ${cook.use==='Order'?'<p class="note" style="margin-top:8px">Enter only the order quantity here. Save the shop quantity as a separate entry.</p>':''}<div id="pl">${open.map(prod).join('')}</div>
   ${rest.length&&!more?`<button class="link" id="mo" style="margin-top:12px">More: ${rest.map(p=>esc(p.name.replace(/ \(.*/,''))).join(', ')}</button>`:''}</section>
   <section class="pn" id="up" hidden></section><div class="save" id="sv" hidden><span id="st"></span><button class="btn go" id="sb">Save</button></div>`;
   if($('#mo'))$('#mo').onclick=()=>{more=true;draw()};
+  $$('.seg button').forEach(b=>b.onclick=()=>{cook[b.dataset.k]=b.dataset.x;draw();if(b.dataset.x==='Order')$('#nt').focus()});$('#nt').oninput=e=>cook.note=e.target.value;
   $('#pl').oninput=e=>{const t=e.target;if(t.dataset.q)cook.qty[t.dataset.q]=t.value;if(t.dataset.a){const[p,i]=t.dataset.a.split(':');(cook.ask[p]=cook.ask[p]||{})[i]=t.value}live()};
   $('#pl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const[id,s]=b.dataset.s.split(':'),n=Math.max(0,(num(cook.qty[id])||0)+Number(s));cook.qty[id]=n?String(Math.round(n*100)/100):'';$(`[data-q="${id}"]`).value=cook.qty[id];live()};
   $('#sb').onclick=()=>{const L=D.products.filter(p=>num(cook.qty[p.id])).map(p=>({id:p.id,qty:num(cook.qty[p.id]),ask:cook.ask[p.id]||{}}));
     const miss=L.map(l=>{const p=D.products.find(x=>x.id===l.id),a=p.lines.find(x=>x.ask&&num(l.ask[x.item])===null);return a&&{p,a}}).find(Boolean);
     if(miss){say('Enter the '+item(miss.a.item).name+' used for '+miss.p.name+'. Type 0 if none.',true);const f=$(`[data-a="${miss.p.id}:${miss.a.item}"]`);if(f)f.focus();return}
+    if(cook.use==='Order'&&!cook.note.trim()){say('Write a note about the order.',true);$('#nt').focus();return}
     L.forEach(l=>Object.keys(l.ask).forEach(k=>l.ask[k]=num(l.ask[k])));
-    send({action:'production',req:cook.req,date:cook.date,lines:L},()=>{cook=newCook();view='stock'})};
+    send({action:'production',req:cook.req,date:cook.date,meal:cook.meal,use:cook.use,note:cook.note.trim(),lines:L},()=>{cook=newCook();view='stock'})};
   live()}
 function prod(p){const s=p.per>1?p.per:1,bad=p.problems.length;
   return`<div class="prod" data-p="${p.id}"><div class="nm">${esc(p.name)}<small>${esc(p.ta)}</small></div>${bad?`<p class="er">Recipe needs a fix in the sheet. ${esc(p.problems[0])}</p>`:`<div><div class="st"><button type="button" data-s="${p.id}:-${s}" aria-label="Less ${esc(p.name)}">−</button><input class="in" data-q="${p.id}" inputmode="decimal" placeholder="0" value="${esc(cook.qty[p.id]||'')}" aria-label="${esc(p.name)} in ${esc(p.unit)}"><button type="button" data-s="${p.id}:${s}" aria-label="More ${esc(p.name)}">+</button></div><p class="note" style="text-align:center">${esc(p.unit)}</p></div>`}
@@ -216,7 +226,7 @@ function prod(p){const s=p.per>1?p.per:1,bad=p.problems.length;
 function live(){
   const u=usage(),ks=Object.keys(u),n=D.products.filter(p=>num(cook.qty[p.id])).length;
   D.products.forEach(p=>{const r=$(`[data-p="${p.id}"]`);if(!r)return;const on=!!num(cook.qty[p.id]);r.classList.toggle('on',on);r.querySelectorAll('.askq').forEach(a=>a.hidden=!on)});
-  $('#sv').hidden=!n;$('#st').textContent=n+(n>1?' products':' product')+', '+fd(cook.date).toLowerCase();
+  $('#sv').hidden=!n;$('#st').textContent=n+(n>1?' products':' product')+', '+cook.meal.toLowerCase()+' for '+cook.use.toLowerCase()+', '+fd(cook.date).toLowerCase();
   const up=$('#up');up.hidden=!ks.length;if(!ks.length)return;
   const short=ks.filter(k=>item(k).state!=='new'&&u[k]>item(k).stock+1e-6);
   up.innerHTML=`<h2>This will reduce the stock by</h2><p class="note" style="margin-bottom:8px">${short.length?'<span class="er">Red items are more than the stock in the app. You can still save, then count them.</span>':'From your SOP.'}</p><div class="use">${ks.map(k=>`<div><span>${esc(item(k).name)}</span><b class="${short.includes(k)?'bad':''}">${amt(u[k],item(k).unit)}</b></div>`).join('')}</div>`}
@@ -249,8 +259,14 @@ function vCount(){
   $('#sb').onclick=()=>send({action:'count',req:cnt.req,lines:tracked().filter(i=>cval(i)!==null).map(i=>({id:i.id,qty:Math.round(cval(i)*1e4)/1e4}))},()=>{cnt=newCnt();view='stock'})}
 
 /* ---------- history ---------- */
+let hf='All';
 function vHist(){
-  $('#v').innerHTML=`<section class="pn"><div class="ph"><h2>Last entries</h2></div>${D.entries.map(e=>`<div class="hs${e.off?' x':''}"><span class="note d">${fd(e.date)} ${esc(e.at.slice(11,16))}</span><div class="nm">${esc(e.what)}<small>${esc(e.type)} by ${esc(e.by)}${e.note?'. '+esc(e.note):''}</small></div><div class="q" style="font-size:18px">${nf(e.qty)} ${esc(e.unit)}</div><span class="b">${e.off?'<span class="note">Cancelled</span>':D.me.admin||(e.by===D.me.name&&e.at.slice(0,10)===D.today)?`<button class="link" data-x="${esc(e.id)}">Cancel</button>`:''}</span></div>`).join('')||'<p class="empty">No entries yet.</p>'}</section>`;
+  const P=D.entries.filter(e=>e.type==='Production'&&!e.off),G={};
+  P.forEach(e=>{const k=e.date+'|'+(e.meal||'-');const g=G[k]=G[k]||{date:e.date,meal:e.meal,w:{}};const w=g.w[e.what]=g.w[e.what]||{u:e.unit,Shop:0,Order:0};w[e.use==='Order'?'Order':'Shop']+=e.qty});
+  const gs=Object.values(G).sort((a,b)=>b.date.localeCompare(a.date)||(a.meal||'').localeCompare(b.meal||'')).slice(0,14),L=D.entries.filter(e=>hf==='All'||e.type===hf);
+  $('#v').innerHTML=`${gs.length?`<section class="pn"><div class="ph"><h2>Cooked each day</h2></div>${gs.map(g=>`<div class="dy"><div class="nm">${fd(g.date)}<small>${wd(g.date)}${g.meal?', '+esc(g.meal):''}</small></div><div>${Object.entries(g.w).map(([n,w])=>`<div class="dw"><span>${esc(low({name:n}))}</span><b>${nf(w.Shop+w.Order)} ${esc(w.u.replace(/^kg.*/,'kg'))}</b>${w.Order?`<small>${w.Shop?`Shop ${nf(w.Shop)}, order ${nf(w.Order)}`:'All for order'}</small>`:''}</div>`).join('')}</div></div>`).join('')}</section>`:''}
+  <section class="pn"><div class="ph"><h2>All entries</h2></div><div class="chips">${['All','Production','Purchase','Count'].map(x=>`<button data-h="${x}" aria-pressed="${hf===x}">${x}</button>`).join('')}</div>${L.map(e=>`<div class="hs${e.off?' x':''}"><span class="note d">${wd(e.date)}, ${fd(e.date)} ${esc(e.at.slice(11,16))}</span><div class="nm">${esc(e.what)}${e.meal?` <span class="tag off">${esc(e.meal)}</span>`:''}${e.use==='Order'?' <span class="tag low">Order</span>':''}<small>${esc(e.type)} by ${esc(e.by)}${e.note?'. '+esc(e.note):''}</small></div><div class="q" style="font-size:18px">${nf(e.qty)} ${esc(e.unit)}</div><span class="b">${e.off?'<span class="note">Cancelled</span>':D.me.admin||(e.by===D.me.name&&e.at.slice(0,10)===D.today)?`<button class="link" data-x="${esc(e.id)}">Cancel</button>`:''}</span></div>`).join('')||'<p class="empty">No entries yet.</p>'}</section>`;
+  $$('[data-h]').forEach(b=>b.onclick=()=>{hf=b.dataset.h;const y=scrollY;draw();scrollTo(0,y)});
   $$('[data-x]').forEach(b=>b.onclick=()=>{const e=D.entries.find(x=>x.id===b.dataset.x),d=$('#dlg');
     d.innerHTML=`<h2>Cancel this entry?</h2><p>${esc(e.type)}: ${esc(e.what)}, ${nf(e.qty)} ${esc(e.unit)}. The stock goes back to what it was before this entry.</p><div class="acts" style="margin-top:18px"><button class="btn" id="dn">Keep it</button><button class="btn p go" id="dy">Cancel entry</button></div>`;
     d.showModal();$('#dn').onclick=()=>d.close();$('#dy').onclick=()=>{d.close();send({action:'cancel',req:rid(),id:e.id})}})}
