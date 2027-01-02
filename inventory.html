@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#25205c">
+<title>AAB Inventory</title>
+<link rel="icon" href="https://alangudiaachibriyani.github.io/logo-small.png">
+<script src="AAB_inventory_config.js"></script>
+<style>
+@font-face{font-family:"AAB Head";font-weight:800;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/catamaran-latin-800-normal.woff2") format("woff2")}
+@font-face{font-family:"AAB Text";font-weight:400;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/mukta-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"AAB Text";font-weight:600;font-display:swap;src:url("https://alangudiaachibriyani.github.io/fonts/mukta-latin-600-normal.woff2") format("woff2")}
+:root{color-scheme:light;--indigo:#25205c;--crimson:#b81d2e;--gold:#f2c200;--green:#14703c;--ink:#1b1a22;--mu:#625e70;--ln:#e9e5ef;--bg:#f4f1f6;--soft:#f6f3fa;--sh:0 1px 2px #25205c14,0 8px 24px #25205c12;--head:"AAB Head","Segoe UI",sans-serif;--text:"AAB Text","Nirmala UI","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--text)}
+main{max-width:1160px;margin:0 auto;padding:24px 24px 72px}
+h1{font:800 34px/1.1 var(--head);color:var(--indigo);letter-spacing:-.3px}
+h2{font:800 21px/1.25 var(--head);color:var(--indigo)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.top{display:flex;align-items:flex-end;gap:12px 16px;flex-wrap:wrap}.top>div:first-child{flex:1 1 300px}
+.note,.sub{color:var(--mu)}.note{font-size:14.5px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;background:#fff;color:var(--indigo);font-weight:600;border:1px solid #d6d0e2;white-space:nowrap}
+.btn:hover{background:var(--soft)}.btn.p{background:var(--indigo);color:#fff;border-color:var(--indigo)}.btn.p:hover{background:#38318a}.btn:disabled{opacity:.55;cursor:default}
+.btn.s{min-height:38px;padding:0 14px;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.link{color:var(--indigo);text-decoration:underline;font-weight:600;min-height:32px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #d9d3e4;margin:18px 0 20px;overflow-x:auto}
+.tabs button{flex:none;padding:10px 16px;font-weight:600;color:var(--mu);white-space:nowrap;border-bottom:3px solid transparent;outline-offset:-3px}
+.tabs button[aria-selected=true]{color:var(--indigo);border-color:var(--crimson)}
+.pn{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:20px;margin-bottom:20px}
+.ph{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}.ph h2{flex:1 1 auto}
+label{font-size:14px;font-weight:600;color:var(--mu)}
+.in{display:block;width:100%;height:46px;margin-top:3px;padding:0 12px;border:1px solid #cfc8dc;border-radius:10px;background:#fff;font-size:16px;font-weight:400;color:var(--ink)}
+.stat{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;margin-bottom:20px;background:#e6f3eb;color:#0f4e2b;font-weight:600}
+.stat.w{background:#fff3cc;color:#5a4300}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{font-size:14px;font-weight:600;color:var(--mu);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nm{font-weight:600}.nm small,.u{font-weight:400;color:var(--mu);font-size:14.5px}.nm small{display:block;line-height:1.35}
+.day{display:flex;gap:8px;flex-wrap:wrap}.day button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #cfc8dc;background:#fff;font-weight:600}
+.day button[aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.save{position:sticky;bottom:12px;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 20px;border-radius:16px;background:var(--indigo);color:#fff;box-shadow:0 10px 30px #14103266}
+.save span{flex:1;font-weight:600}.save .btn{background:var(--gold);border-color:var(--gold);color:#221c00}.save .btn:hover{background:#ffd83d}
+.log{max-width:400px;margin:40px auto}.log h2{margin-bottom:4px}.log label{display:block;margin-top:14px}.log .btn{width:100%;text-align:center;margin-top:18px}
+dialog{margin:auto;width:min(460px,calc(100vw - 28px));border:0;border-radius:18px;padding:22px;color:var(--ink);box-shadow:0 30px 80px #14103280}dialog::backdrop{background:#141032a6}
+dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}dialog .w{grid-column:1/-1}dialog .acts{justify-content:flex-end;margin-top:6px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px;font-weight:400}.ck input{width:20px;height:20px;accent-color:var(--indigo)}
+.er{color:#8f1624;font-weight:600;font-size:15px}
+#msg{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:9;max-width:calc(100vw - 28px);padding:12px 20px;border-radius:12px;background:var(--green);color:#fff;font-weight:600;box-shadow:0 10px 30px #14103255}#msg.bad{background:#8f1624}
+.load{padding:64px 0;text-align:center;color:var(--mu)}
+.nm small{font-size:14px}.q{font:800 20px/1.2 var(--head);white-space:nowrap}.q small{display:block;font:400 14px/1.35 var(--text);color:var(--mu)}
+.tag{display:inline-block;padding:3px 11px;border-radius:12px;font-size:14px;font-weight:600;white-space:nowrap;background:#e6f3eb;color:#0f4e2b}
+.tag.low{background:#fff3cc;color:#5a4300}.tag.out{background:#fbe0e3;color:#8f1624}.tag.new,.tag.off{background:#ece8f3;color:#4b465c}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}.line:last-child{border:0}
+.line .q{text-align:right}.line .tag{min-width:92px;text-align:center}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:8px 16px;align-items:center;padding:13px 0;border-bottom:1px solid var(--ln)}.prod:last-child{border:0}
+.prod.on{background:#f6f3fa;margin:0 -12px;padding:13px 12px;border-radius:12px;border-color:transparent}
+.st{display:grid;grid-template-columns:46px 1fr 46px;gap:6px}.st button{height:46px;border-radius:10px;border:1px solid #cfc8dc;background:#fff;text-align:center;font-size:22px;font-weight:600;color:var(--indigo)}
+.st .in,.num{margin:0;text-align:center;font-size:18px;font-weight:600}
+.askq{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;align-items:center;color:var(--ink)}
+.use{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px}.use div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}.use b.bad{color:#8f1624}
+.buy{display:grid;grid-template-columns:minmax(0,1fr) 120px 170px 44px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}.buy .in{margin:0}.rm{width:44px;height:44px;border-radius:10px;color:var(--mu);font-size:22px;text-align:center}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) 260px 190px;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.cnt .pr2{display:flex;gap:8px}.cnt .pr2 label{flex:1}
+.up{color:var(--green);font-weight:600}.dn{color:var(--crimson);font-weight:600}
+.itm{display:grid;grid-template-columns:minmax(0,1fr) 150px 64px;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.itm .in{margin:0}
+.sw{width:56px;height:32px;border-radius:16px;background:#c9c2d6;position:relative;justify-self:end}.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked=true]{background:var(--green)}.sw[aria-checked=true]::after{left:28px}
+.cat{font:800 17px/1.2 var(--head);color:var(--indigo);padding:18px 0 4px}
+.hs{display:grid;grid-template-columns:110px minmax(0,1fr) auto 84px;gap:4px 16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln)}.hs.x{opacity:.6}.hs.x .nm{text-decoration:line-through}
+.empty{padding:22px 0;color:var(--mu)}
+.find{max-width:340px;flex:1 1 200px}.find .in{margin:0}
+#dlg h2{margin-bottom:8px}
+.hero{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end;justify-content:space-between;background:var(--indigo);color:#fff;border-radius:20px;padding:24px 26px;margin-bottom:20px;box-shadow:0 12px 32px #25205c3d}
+.hero p{color:#dcd8f3}.hero b{display:block;font:800 clamp(44px,9vw,68px)/1.08 var(--head);color:var(--gold);letter-spacing:-1px}
+.btn.y{background:var(--gold);border-color:var(--gold);color:#221c00}.btn.y:hover{background:#ffd83d}.btn.o{background:transparent;color:#fff;border-color:#8f88c4}.btn.o:hover{background:#38318a}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding:3px}.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #cfc8dc;background:#fff;font-weight:600}.chips [aria-pressed=true]{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.rr{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 96px;gap:6px 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}.rr:last-child{border:0}.rr .q{text-align:right}.rr.f .q{color:var(--crimson)}
+.bar{height:16px;border-radius:8px;background:#eeeaf4;overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:var(--green)}.rr.f .bar i{background:var(--crimson)}
+@media(max-width:640px){main{padding:18px 14px 90px}h1{font-size:28px}.pn{padding:16px 14px}.tabs{margin:14px -14px 16px;padding:0 14px}.tabs button{padding:10px 12px}
+ .prod,.askq{grid-template-columns:minmax(0,1fr) 168px;gap:8px 10px}.st{grid-template-columns:42px 1fr 42px;gap:4px}
+ .hero{padding:20px 18px}.hero .acts .btn{flex:1 1 auto;text-align:center}.rr{grid-template-columns:minmax(0,1fr) auto}.rr .bar{grid-column:1/-1;grid-row:2;height:12px}
+ .line{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.line .q{grid-row:1/3;grid-column:2}.line .tag{justify-self:start}
+ .buy{grid-template-columns:1fr 1fr 44px}.buy>:first-child{grid-column:1/3}.buy .rm{grid-column:3;grid-row:1}
+ .buy>.u2{grid-column:2/4}.cnt{grid-template-columns:minmax(0,1fr) auto}.cnt .pr2{grid-column:1/-1;grid-row:2}.cnt .df{text-align:right}
+ .itm{grid-template-columns:minmax(0,1fr) 104px 58px;gap:8px}.hs{grid-template-columns:minmax(0,1fr) auto}.hs .d{grid-column:1/-1;font-size:14px}.hs .b{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div><h1>Inventory</h1><p class="sub" id="who">Alangudi Aachi Biriyani</p></div>
+<div class="acts" id="ta" hidden><button class="btn s" id="ref">Refresh</button><button class="btn s" id="out">Log out</button></div></div>
+<div id="app"><p class="load">Opening the stock…</p></div>
+</main>
+<div id="msg" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+const CFG=window.AAB_INVENTORY_CONFIG||{},API=CFG.SCRIPT_URL||'',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='aab_inventory_login',store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{v==null?localStorage.removeItem(KEY):localStorage.setItem(KEY,v)}catch(e){}}};
+let token=CFG.DEMO?null:store.get(),D=null,view='stock',busy=false,more=false,q='';
+const VH={report:'report',production:'cook',purchase:'buy',count:'count',history:'hist',items:'items',stock:'stock'};view=VH[location.hash.slice(1)]||'stock';
+let rp='',cook=newCook(),buy=newBuy(),cnt=newCnt();
+function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function newCook(){return{req:rid(),date:'',qty:{},ask:{}}}
+function newBuy(){return{req:rid(),date:'',lines:[{id:'',qty:'',pack:false}]}}
+function newCnt(){return{req:rid(),v:{}}}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/[,\s]/g,''));return isFinite(n)?n:null};
+const nf=(n,d=2)=>Number(n).toLocaleString('en-IN',{maximumFractionDigits:d});
+// 0.63 kg reads as 630 g
+const amt=(n,u)=>{const s=u==='kg'?'g':u==='litre'?'ml':'';return s&&n!==0&&Math.abs(n)<1?nf(n*1000,0)+' '+s:nf(n)+' '+u};
+const packs=i=>i.size?(x=>nf(x,1)+' '+i.pack+(x===1?'':i.pack==='box'?'es':'s'))(Math.round(i.stock/i.size*10)/10):'';
+const fd=s=>{if(!s)return'';const g=Math.round((new Date(D.today)-new Date(s))/864e5);return g===0?'Today':g===1?'Yesterday':new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',...(s.slice(0,4)!==D.today.slice(0,4)?{year:'numeric'}:{})})};
+const back=n=>{const d=new Date(D.today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10)};
+const item=id=>D.items.find(i=>i.id===id),tracked=()=>D.items.filter(i=>i.track);
+const ST={out:'Finished',low:'Low',ok:'OK',new:'Not counted'},ORD={out:0,low:1,new:2,ok:3};
+let mt;function say(t,bad){const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,bad?8000:4000)}
+
+async function call(body){
+  let r;
+  if(CFG.DEMO)r=CFG.DEMO({...body,token});
+  else{
+    if(!/^https:\/\/script\.google\.com\//.test(API))throw new Error('The stock sheet is not connected. Check AAB_inventory_config.js.');
+    try{r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,token})})).json()}
+    catch(e){throw new Error('Could not reach the stock sheet. Check the internet and try again.')}
+  }
+  if(!r.ok){if(r.login){token=null;store.set(null);login(r.error)}throw new Error(r.error)}
+  return r}
+async function send(body,done){
+  if(busy)return;busy=true;const b=$$('button.go');b.forEach(x=>x.disabled=true);
+  try{D=await call(body);say(D.info||'Saved');if(done)done();draw()}catch(e){if(token)say(e.message,true)}
+  busy=false;$$('button.go').forEach(x=>x.disabled=false)}
+
+/* ---------- login ---------- */
+async function login(note){
+  D=null;$('#ta').hidden=true;$('#who').textContent='Alangudi Aachi Biriyani';$('#app').innerHTML='<p class="load">Opening login…</p>';
+  let r;try{r=await call({action:'init'})}catch(e){return fail(e.message,()=>login(note))}
+  $('#app').innerHTML=`<form class="pn log" id="lf"><h2>Log in</h2><p class="note">Use the same PIN as your timesheet.</p>${note?`<p class="er" style="margin-top:10px">${esc(note)}</p>`:''}
+  <label>Your name<select class="in" id="ln" required><option value="">Choose your name</option>${r.people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
+  <label>PIN<input class="in" id="lp" type="password" inputmode="numeric" autocomplete="off" required></label><button class="btn p">Log in</button><p class="er" id="le" style="margin-top:10px" hidden></p></form>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lf .btn');b.disabled=true;b.textContent='Checking…';
+    try{token=(await call({action:'login',id:$('#ln').value,pin:$('#lp').value})).token;store.set(CFG.DEMO?null:token);load()}
+    catch(x){$('#le').textContent=x.message;$('#le').hidden=false;b.disabled=false;b.textContent='Log in'}}}
+function fail(m,again){$('#app').innerHTML=`<div class="pn log"><h2>Could not open</h2><p>${esc(m)}</p><button class="btn p" id="ag">Try again</button></div>`;$('#ag').onclick=again}
+async function load(){
+  if(!token)return login();if(!D)$('#app').innerHTML='<p class="load">Opening the stock…</p>';
+  try{D=await call({action:'data'});draw()}catch(e){if(token)D?say(e.message,true):fail(e.message,load)}}
+
+/* ---------- frame ---------- */
+const TABS={stock:'Stock',report:'Report',cook:'Production',buy:'Purchase',count:'Stock Count',hist:'History',items:'Items'};
+const go=v=>{view=v;q='';draw();scrollTo(0,0)};
+function draw(){
+  try{history.replaceState(null,'','#'+Object.keys(VH).find(k=>VH[k]===view))}catch(e){}
+  $('#ta').hidden=false;$('#who').textContent='Logged in as '+D.me.name;
+  if(view==='items'&&!D.me.admin)view='stock';
+  $('#app').innerHTML=`<div class="tabs" role="tablist">${Object.keys(TABS).filter(k=>k!=='items'||D.me.admin).map(k=>`<button role="tab" data-v="${k}" aria-selected="${k===view}">${TABS[k]}</button>`).join('')}</div><div id="v"></div>`;
+  $$('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+  const t=$('.tabs [aria-selected=true]');if(t)t.parentNode.scrollLeft=t.offsetLeft-60;
+  ({stock:vStock,report:vReport,cook:vCook,buy:vBuy,count:vCount,hist:vHist,items:vItems})[view]()}
+function days(date,set){const o=[[D.today,'Today'],[back(1),'Yesterday']];
+  setTimeout(()=>$$('.day [data-d]').forEach(b=>b.onclick=()=>{set(b.dataset.d);draw()}));
+  return`<div class="day">${o.map(([d,l])=>`<button data-d="${d}" aria-pressed="${d===date}">${l}</button>`).join('')}</div>`}
+
+/* ---------- how much more can be cooked ---------- */
+// For each tracked item in the recipe: stock divided by what one kg needs. The smallest one is the limit.
+function reach(p){
+  const need={};p.lines.forEach(l=>{const i=item(l.item);if(i&&i.track&&!l.ask)need[l.item]=(need[l.item]||0)+l.qty});
+  const L=Object.keys(need).map(k=>{const i=item(k),n=i.state==='new'?null:Math.max(0,Math.floor(i.stock/need[k]*10+1e-6)/10);return{i,need:need[k],n}}).sort((a,b)=>(a.n===null)-(b.n===null)||a.n-b.n);
+  const k=L.filter(x=>x.n!==null);return{L,max:k.length?k[0].n:null,by:k[0],miss:L.length-k.length}}
+const unitOf=p=>p.unit.replace(/^kg.*/,'kg'),low=p=>p.name.replace(/ \(.*/,'');
+const many=(n,p)=>nf(Math.floor(n),0)+' '+unitOf(p)+(p.unit==='brain'&&Math.floor(n)!==1?'s':'');
+function hero(p,btn){const r=reach(p);return`<section class="hero"><div><p>${esc(low(p))} you can still cook</p><b>${r.max===null?'Count first':many(r.max,p)}</b><p>${r.max===null?'Do a stock count to see this number.':`${esc(r.by.i.name)} will finish first.`}${r.max!==null&&r.miss?` ${r.miss} item${r.miss>1?'s':''} not counted.`:''}</p></div>${btn}</section>`}
+function vReport(){
+  const P=D.products.filter(p=>!p.problems.length&&!p.main||p.main),p=P.find(x=>x.id===rp)||P[0];if(!p){$('#v').innerHTML='<p class="empty">No products in the sheet.</p>';return}
+  const r=reach(p),top=Math.max(1,...r.L.map(x=>x.n||0)),warn=r.max===null?0:r.max;
+  $('#v').innerHTML=`<div class="chips" role="group" aria-label="Product">${P.map(x=>`<button data-r="${esc(x.id)}" aria-pressed="${x===p}">${esc(low(x))}</button>`).join('')}</div>${hero(p,'')}
+  <section class="pn"><div class="ph"><h2>How far each item will go</h2></div><p class="note">Each item on its own, from the stock now and your SOP for 1 ${esc(unitOf(p))}${p.id==='R01'||/briyani/i.test(p.name)?', with gravy, raita and egg':''}.</p>
+  <div class="rp">${r.L.map(x=>`<div class="rr${x.n!==null&&x.n<=warn+1e-9?' f':''}"><div class="nm">${esc(x.i.name)}<small>${x.n===null?'Not counted yet':amt(x.i.stock,x.i.unit)+' left, '+amt(x.need,x.i.unit)+' per '+esc(unitOf(p))}</small></div><div class="bar"><i style="width:${x.n===null?0:Math.max(1.5,x.n/top*100)}%"></i></div><div class="q">${x.n===null?'–':many(x.n,p)}</div></div>`).join('')||'<p class="empty">No tracked items in this recipe.</p>'}</div>
+  ${p.lines.some(l=>l.ask)?`<p class="note" style="margin-top:12px">${esc(item(p.lines.find(l=>l.ask).item).name)} is not in this list, because its quantity is entered by hand.</p>`:''}</section>`;
+  $$('[data-r]').forEach(b=>b.onclick=()=>{rp=b.dataset.r;const x=$('.chips').scrollLeft;draw();$('.chips').scrollLeft=x})}
+
+/* ---------- stock ---------- */
+function vStock(){
+  const L=tracked().sort((a,b)=>ORD[a.state]-ORD[b.state]||(a.left??999)-(b.left??999)||a.name.localeCompare(b.name)),c=s=>L.filter(i=>i.state===s),bad=[...c('out'),...c('low')],nw=c('new');
+  const b0=D.products.find(p=>p.main&&!p.problems.length);
+  $('#v').innerHTML=`${b0?hero(b0,'<div class="acts"><button class="btn y" data-g="cook">Enter production</button><button class="btn y" data-g="buy">Enter purchase</button><button class="btn o" data-g="report">Full report</button></div>'):''}${nw.length===L.length&&L.length?'<div class="stat w">Start with a stock count, so the app knows how much is there now.</div>':bad.length?`<div class="stat w">Buy soon: ${bad.map(i=>esc(i.name)).join(', ')}</div>`:nw.length?`<div class="stat w">${nw.length} item${nw.length>1?'s are':' is'} not counted yet.</div>`:'<div class="stat">All items have enough stock.</div>'}
+  <section class="pn"><div class="ph"><h2>Stock now</h2><span class="note">${L.length} items tracked</span></div>${L.map(i=>`<div class="line"><div class="nm">${esc(i.name)}<small>${esc(i.ta)}</small></div>
+  <div class="q">${i.state==='new'?'–':amt(i.stock,i.unit)}<small>${i.state==='new'?'':[packs(i),i.left!==null&&i.state!=='out'?(i.left?`about ${i.left} day${i.left>1?'s':''}`:'less than a day'):''].filter(Boolean).join(', ')}</small></div><span class="tag ${i.state}">${ST[i.state]}</span></div>`).join('')||'<p class="empty">No items are tracked. The admin can turn them on in Items.</p>'}</section>`;
+  $$('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g))}
+
+/* ---------- production ---------- */
+function usage(){const u={};D.products.forEach(p=>{const n=num(cook.qty[p.id]);if(!n)return;p.lines.forEach(l=>{const i=item(l.item);if(!i||!i.track)return;const x=l.ask?num((cook.ask[p.id]||{})[l.item])||0:l.qty*n;if(x)u[l.item]=(u[l.item]||0)+x})});return u}
+function vCook(){
+  if(!cook.date)cook.date=D.today;
+  const open=D.products.filter(p=>p.main||more||num(cook.qty[p.id])),rest=D.products.filter(p=>!p.main);
+  $('#v').innerHTML=`<section class="pn"><div class="ph"><h2>What was cooked?</h2>${days(cook.date,d=>cook.date=d)}</div><div id="pl">${open.map(prod).join('')}</div>
+  ${rest.length&&!more?`<button class="link" id="mo" style="margin-top:12px">More: ${rest.map(p=>esc(p.name.replace(/ \(.*/,''))).join(', ')}</button>`:''}</section>
+  <section class="pn" id="up" hidden></section><div class="save" id="sv" hidden><span id="st"></span><button class="btn go" id="sb">Save</button></div>`;
+  if($('#mo'))$('#mo').onclick=()=>{more=true;draw()};
+  $('#pl').oninput=e=>{const t=e.target;if(t.dataset.q)cook.qty[t.dataset.q]=t.value;if(t.dataset.a){const[p,i]=t.dataset.a.split(':');(cook.ask[p]=cook.ask[p]||{})[i]=t.value}live()};
+  $('#pl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const[id,s]=b.dataset.s.split(':'),n=Math.max(0,(num(cook.qty[id])||0)+Number(s));cook.qty[id]=n?String(Math.round(n*100)/100):'';$(`[data-q="${id}"]`).value=cook.qty[id];live()};
+  $('#sb').onclick=()=>{const L=D.products.filter(p=>num(cook.qty[p.id])).map(p=>({id:p.id,qty:num(cook.qty[p.id]),ask:cook.ask[p.id]||{}}));
+    const miss=L.map(l=>{const p=D.products.find(x=>x.id===l.id),a=p.lines.find(x=>x.ask&&num(l.ask[x.item])===null);return a&&{p,a}}).find(Boolean);
+    if(miss){say('Enter the '+item(miss.a.item).name+' used for '+miss.p.name+'. Type 0 if none.',true);const f=$(`[data-a="${miss.p.id}:${miss.a.item}"]`);if(f)f.focus();return}
+    L.forEach(l=>Object.keys(l.ask).forEach(k=>l.ask[k]=num(l.ask[k])));
+    send({action:'production',req:cook.req,date:cook.date,lines:L},()=>{cook=newCook();view='stock'})};
+  live()}
+function prod(p){const s=p.per>1?p.per:1,bad=p.problems.length;
+  return`<div class="prod" data-p="${p.id}"><div class="nm">${esc(p.name)}<small>${esc(p.ta)}</small></div>${bad?`<p class="er">Recipe needs a fix in the sheet. ${esc(p.problems[0])}</p>`:`<div><div class="st"><button type="button" data-s="${p.id}:-${s}" aria-label="Less ${esc(p.name)}">−</button><input class="in" data-q="${p.id}" inputmode="decimal" placeholder="0" value="${esc(cook.qty[p.id]||'')}" aria-label="${esc(p.name)} in ${esc(p.unit)}"><button type="button" data-s="${p.id}:${s}" aria-label="More ${esc(p.name)}">+</button></div><p class="note" style="text-align:center">${esc(p.unit)}</p></div>`}
+  ${p.lines.filter(l=>l.ask).map(l=>{const i=item(l.item);return`<label class="askq" hidden><span>${esc(i.name)} used for frying (${esc(i.unit)})</span><input class="in num" data-a="${p.id}:${l.item}" inputmode="decimal" placeholder="Enter" value="${esc((cook.ask[p.id]||{})[l.item]||'')}"></label>`}).join('')}</div>`}
+function live(){
+  const u=usage(),ks=Object.keys(u),n=D.products.filter(p=>num(cook.qty[p.id])).length;
+  D.products.forEach(p=>{const r=$(`[data-p="${p.id}"]`);if(!r)return;const on=!!num(cook.qty[p.id]);r.classList.toggle('on',on);r.querySelectorAll('.askq').forEach(a=>a.hidden=!on)});
+  $('#sv').hidden=!n;$('#st').textContent=n+(n>1?' products':' product')+', '+fd(cook.date).toLowerCase();
+  const up=$('#up');up.hidden=!ks.length;if(!ks.length)return;
+  const short=ks.filter(k=>item(k).state!=='new'&&u[k]>item(k).stock+1e-6);
+  up.innerHTML=`<h2>This will reduce the stock by</h2><p class="note" style="margin-bottom:8px">${short.length?'<span class="er">Red items are more than the stock in the app. You can still save, then count them.</span>':'From your SOP.'}</p><div class="use">${ks.map(k=>`<div><span>${esc(item(k).name)}</span><b class="${short.includes(k)?'bad':''}">${amt(u[k],item(k).unit)}</b></div>`).join('')}</div>`}
+
+/* ---------- purchase ---------- */
+function vBuy(){
+  if(!buy.date)buy.date=D.today;const T=tracked(),cats=[...new Set(T.map(i=>i.cat))];
+  const opt=s=>`<option value="">Choose item</option>${cats.map(c=>`<optgroup label="${esc(c)}">${T.filter(i=>i.cat===c).map(i=>`<option value="${esc(i.id)}"${i.id===s?' selected':''}>${esc(i.name)}</option>`).join('')}</optgroup>`).join('')}`;
+  $('#v').innerHTML=`<section class="pn"><div class="ph"><h2>What was bought?</h2>${days(buy.date,d=>buy.date=d)}</div><div id="bl">${buy.lines.map((l,n)=>{const i=item(l.id);return`<div class="buy" data-n="${n}"><select class="in" data-f="id" aria-label="Item">${opt(l.id)}</select><input class="in num" data-f="qty" inputmode="decimal" placeholder="Qty" aria-label="Quantity" value="${esc(l.qty)}">
+  <select class="in u2" data-f="pack" aria-label="Unit">${i?`${i.size?`<option value="1"${l.pack?' selected':''}>${esc(i.pack)} (${amt(i.size,i.unit)})</option>`:''}<option value=""${l.pack?'':' selected'}>${esc(i.unit)}</option>`:'<option value="">Unit</option>'}</select><button class="rm" aria-label="Remove line">×</button></div>`}).join('')}</div>
+  <button class="link" id="al" style="margin-top:12px">Add another item</button><p class="note" style="margin-top:8px">Only tracked items are listed here.</p></section>
+  <div class="save"><span id="bt"></span><button class="btn go" id="sb">Save</button></div>`;
+  const tot=()=>{const n=buy.lines.filter(l=>l.id&&num(l.qty)).length;$('#bt').textContent=n?n+(n>1?' items':' item')+', '+fd(buy.date).toLowerCase():'Choose an item and quantity'};tot();
+  const line=e=>buy.lines[+e.target.closest('.buy').dataset.n];
+  $('#bl').oninput=e=>{if(e.target.dataset.f==='qty'){line(e).qty=e.target.value;tot()}};
+  $('#bl').onchange=e=>{const f=e.target.dataset.f,l=line(e);if(f==='id'){l.id=e.target.value;const i=item(l.id);l.pack=!!(i&&i.size&&i.pack!=='box');draw();}if(f==='pack')l.pack=!!e.target.value};
+  $('#bl').onclick=e=>{if(!e.target.classList.contains('rm'))return;buy.lines.splice(+e.target.closest('.buy').dataset.n,1);if(!buy.lines.length)buy.lines=newBuy().lines;draw()};
+  $('#al').onclick=()=>{buy.lines.push({id:'',qty:'',pack:false});draw()};
+  $('#sb').onclick=()=>{const L=buy.lines.filter(l=>l.id||num(l.qty));if(!L.length||L.some(l=>!l.id||!num(l.qty)))return say('Choose the item and enter the quantity in every line.',true);
+    send({action:'purchase',req:buy.req,date:buy.date,lines:L.map(l=>({...l,qty:num(l.qty)}))},()=>{buy=newBuy();view='stock'})}}
+
+/* ---------- count ---------- */
+const cval=i=>{const v=cnt.v[i.id]||{},a=num(v.p),b=num(v.b);return a===null&&b===null?null:(a||0)*(i.size||0)+(b||0)};
+function vCount(){
+  $('#v').innerHTML=`<section class="pn"><div class="ph"><h2>Count what is in the kitchen</h2></div><p class="note">First save all cooking and purchases. Then count, and fill only the items you counted.</p>
+  <div id="cl">${tracked().map(i=>{const v=cnt.v[i.id]||{};return`<div class="cnt" data-c="${esc(i.id)}"><div class="nm">${esc(i.name)}<small>${i.state==='new'?'Not counted yet':'App says '+amt(i.stock,i.unit)}</small></div><div class="pr2">${i.size?`<label>${esc(i.pack)} of ${amt(i.size,i.unit)}<input class="in num" data-k="p" inputmode="decimal" value="${esc(v.p||'')}"></label>`:''}<label>${i.size?'Loose ':''}${esc(i.unit)}<input class="in num" data-k="b" inputmode="decimal" value="${esc(v.b||'')}"></label></div><div class="df note"></div></div>`}).join('')}</div></section>
+  <div class="save" id="sv" hidden><span id="ct"></span><button class="btn go" id="sb">Save count</button></div>`;
+  const up=()=>{let n=0;$$('.cnt').forEach(r=>{const i=item(r.dataset.c),x=cval(i),d=x===null?0:Math.round((x-i.stock)*1e4)/1e4;if(x!==null)n++;r.querySelector('.df').innerHTML=x===null?'':i.state==='new'?amt(x,i.unit):d?`<span class="${d>0?'up':'dn'}">${amt(Math.abs(d),i.unit)} ${d>0?'more':'less'}</span>`:'<span class="up">Matches</span>'});$('#sv').hidden=!n;$('#ct').textContent=n+(n>1?' items counted':' item counted')};up();
+  $('#cl').oninput=e=>{const id=e.target.closest('.cnt').dataset.c;(cnt.v[id]=cnt.v[id]||{})[e.target.dataset.k]=e.target.value;up()};
+  $('#sb').onclick=()=>send({action:'count',req:cnt.req,lines:tracked().filter(i=>cval(i)!==null).map(i=>({id:i.id,qty:Math.round(cval(i)*1e4)/1e4}))},()=>{cnt=newCnt();view='stock'})}
+
+/* ---------- history ---------- */
+function vHist(){
+  $('#v').innerHTML=`<section class="pn"><div class="ph"><h2>Last entries</h2></div>${D.entries.map(e=>`<div class="hs${e.off?' x':''}"><span class="note d">${fd(e.date)} ${esc(e.at.slice(11,16))}</span><div class="nm">${esc(e.what)}<small>${esc(e.type)} by ${esc(e.by)}${e.note?'. '+esc(e.note):''}</small></div><div class="q" style="font-size:18px">${nf(e.qty)} ${esc(e.unit)}</div><span class="b">${e.off?'<span class="note">Cancelled</span>':D.me.admin||(e.by===D.me.name&&e.at.slice(0,10)===D.today)?`<button class="link" data-x="${esc(e.id)}">Cancel</button>`:''}</span></div>`).join('')||'<p class="empty">No entries yet.</p>'}</section>`;
+  $$('[data-x]').forEach(b=>b.onclick=()=>{const e=D.entries.find(x=>x.id===b.dataset.x),d=$('#dlg');
+    d.innerHTML=`<h2>Cancel this entry?</h2><p>${esc(e.type)}: ${esc(e.what)}, ${nf(e.qty)} ${esc(e.unit)}. The stock goes back to what it was before this entry.</p><div class="acts" style="margin-top:18px"><button class="btn" id="dn">Keep it</button><button class="btn p go" id="dy">Cancel entry</button></div>`;
+    d.showModal();$('#dn').onclick=()=>d.close();$('#dy').onclick=()=>{d.close();send({action:'cancel',req:rid(),id:e.id})}})}
+
+/* ---------- items (admin) ---------- */
+function vItems(){
+  $('#v').innerHTML=`<section class="pn"><div class="ph"><h2>Which items to track?</h2><div class="find"><input class="in" id="fq" type="search" placeholder="Find an item" aria-label="Find an item" value="${esc(q)}"></div></div>
+  <p class="note">Turn on the items you want in the inventory. "Low below" is optional. Without it, an item shows Low when it will last less than a few days.</p><div id="il"></div></section>
+  <section class="pn"><div class="ph"><h2>Price list and recipes</h2></div><p class="note" style="margin-bottom:12px">New items in Market Prices can be added here. Recipes, pack sizes and products are changed in the Google Sheet.</p><div class="acts"><button class="btn go" id="sy">Add new items from price list</button>${D.sheet&&D.sheet!=='#'?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(D.sheet)}">Open the sheet</a>`:''}</div></section>`;
+  const list=()=>{const s=q.trim().toLowerCase(),L=D.items.filter(i=>!s||(i.name+' '+i.ta).toLowerCase().includes(s));
+    $('#il').innerHTML=[...new Set(L.map(i=>i.cat))].map(c=>`<h3 class="cat">${esc(c)}</h3>`+L.filter(i=>i.cat===c).map(i=>`<div class="itm"><div class="nm">${esc(i.name)}<small>${esc(i.ta)}</small></div>${i.track?`<label>Low below (${esc(i.unit)})<input class="in num" data-m="${esc(i.id)}" inputmode="decimal" placeholder="Auto" value="${i.min===null?'':i.min}"></label>`:'<span></span>'}<button class="sw go" role="switch" aria-checked="${i.track}" aria-label="Track ${esc(i.name)}" data-t="${esc(i.id)}"></button></div>`).join('')).join('')||'<p class="empty">No item found.</p>'};list();
+  $('#fq').oninput=e=>{q=e.target.value;list()};
+  $('#il').onclick=e=>{const b=e.target.closest('[data-t]');if(b)send({action:'item',req:rid(),id:b.dataset.t,track:b.getAttribute('aria-checked')!=='true'},keep)};
+  $('#il').onchange=e=>{const m=e.target.dataset.m;if(!m)return;const v=e.target.value.trim(),n=num(v);if(v&&n===null)return say('Enter a number.',true);send({action:'item',req:rid(),id:m,min:v?n:''},keep)};
+  $('#sy').onclick=()=>send({action:'sync',req:rid()},keep)}
+function keep(){const y=scrollY;setTimeout(()=>scrollTo(0,y))}
+
+$('#ref').onclick=load;
+$('#out').onclick=()=>{token=null;store.set(null);cook=newCook();buy=newBuy();cnt=newCnt();view='stock';login()};
+load();
+
+</script>
+<script src="https://alangudiaachibriyani.github.io/menu.js" defer></script>
+</body>
+</html>
