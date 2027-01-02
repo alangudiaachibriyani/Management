@@ -201,6 +201,8 @@ function vAudit(){
 
 $('#ref').onclick=()=>load(true);
 $('#out').onclick=()=>{token=null;store.set(null);view='summary';login()};
+// a menu link to another tab of this same page
+addEventListener('hashchange',()=>location.reload());
 load();
 </script>
 <script src="https://alangudiaachibriyani.github.io/menu.js" defer></script>
